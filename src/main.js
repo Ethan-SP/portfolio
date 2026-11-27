@@ -381,11 +381,11 @@ document.addEventListener('keydown', event => {
 });
 
 const words = [
-  'web apps',
-  'desktop tools',
+  'Web Apps',
+  'Desktop Tools',
   'Hardware',
   'Silicon',
-  'The next generation of microchips',
+  'The Next Generation Of Microchips',
 ];
 const typedWord = document.querySelector('#typed-word');
 let wordIndex = 0;
