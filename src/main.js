@@ -285,9 +285,9 @@ document.addEventListener('keydown', event => {
 });
 
 const words = [
-  'Building web apps',
-  'Building desktop tools',
-  'Building Hardware',
+  'web apps',
+  'desktop tools',
+  'Hardware',
   'Silicon',
   'The next generation of microchips',
 ];

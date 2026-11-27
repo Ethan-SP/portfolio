@@ -474,3 +474,10 @@ html.workspace-scroll-locked body { overflow: hidden; }
   .desktop-welcome { grid-template-columns: minmax(0, 1fr); }
   .hero-portrait { grid-row: 1; }
 }
+
+/* Reserve space for wrapped phrases without moving the fixed prefix. */
+.desktop-welcome h1 .building-line > [aria-hidden] {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: .24em;
+}
