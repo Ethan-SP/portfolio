@@ -495,3 +495,14 @@ html.workspace-scroll-locked body { overflow: hidden; }
 .dock-icon svg { width: 54%; height: 54%; filter: drop-shadow(0 1px 1px #0004); }
 
 .app-window.is-dragging .window-titlebar { cursor: grabbing; }
+
+/* Keep a small corner mark inside a larger resize hit area. */
+.resize-handle {
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  touch-action: none;
+}
+.resize-handle::after { right: 5px; bottom: 5px; }
+.app-window.maximized .resize-handle { display: none; }
