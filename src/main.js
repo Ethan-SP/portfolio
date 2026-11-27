@@ -100,27 +100,48 @@ function restoreWindow(button) {
   button.closest('.app-window').classList.remove('maximized');
   button.setAttribute('aria-label', 'Expand window');
 }
+const windowResizeAnimations = new WeakMap();
+
+function toggleExpandedWindow(button) {
+  const win = button.closest('.app-window');
+  const before = win.getBoundingClientRect();
+  windowResizeAnimations.get(win)?.cancel();
+  const wasExpanded = win.classList.contains('maximized');
+
+  maximizeButtons.forEach(restoreWindow);
+  if (!wasExpanded) {
+    win.classList.add('maximized');
+    button.setAttribute('aria-label', 'Restore window size');
+  }
+  focusWindow(win);
+  syncDock();
+
+  if (reducedMotion.matches || !win.animate) return;
+  const after = win.getBoundingClientRect();
+  if (!before.width || !before.height || !after.width || !after.height) return;
+
+  const animation = win.animate([
+    {
+      transformOrigin: 'top left',
+      translate: `${before.left - after.left}px ${before.top - after.top}px`,
+      scale: `${before.width / after.width} ${before.height / after.height}`,
+    },
+    { transformOrigin: 'top left', translate: '0px 0px', scale: '1 1' },
+  ], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  windowResizeAnimations.set(win, animation);
+}
+
 for (const button of maximizeButtons) {
   restoreWindow(button);
-  button.addEventListener('click', () => {
-    const win = button.closest('.app-window');
-    const wasExpanded = win.classList.contains('maximized');
-    maximizeButtons.forEach(restoreWindow);
-    if (!wasExpanded) {
-      win.classList.add('maximized');
-      button.setAttribute('aria-label', 'Restore window size');
-    }
-    focusWindow(win);
-    syncDock();
-  });
+  button.addEventListener('click', () => toggleExpandedWindow(button));
 }
 stacked.addEventListener('change', () => { maximizeButtons.forEach(restoreWindow); syncDock(); });
 syncDock();
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !document.querySelector('dialog[open]') &&
       document.querySelector('#menubar-dropdown').hidden) {
-    maximizeButtons.forEach(restoreWindow);
-    syncDock();
+    const expandedButton = document.querySelector('.app-window.maximized .maximize-window');
+    if (expandedButton) toggleExpandedWindow(expandedButton);
   }
 });
 document.querySelectorAll('.app-window').forEach(win=>win.addEventListener('pointerdown',()=>focusWindow(win)));
