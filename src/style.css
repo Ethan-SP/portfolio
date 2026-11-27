@@ -506,3 +506,7 @@ html.workspace-scroll-locked body { overflow: hidden; }
 }
 .resize-handle::after { right: 5px; bottom: 5px; }
 .app-window.maximized .resize-handle { display: none; }
+
+@media (min-width: 901px) {
+  .window-area { min-height: max(760px, var(--organized-height, 0px)); }
+}

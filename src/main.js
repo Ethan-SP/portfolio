@@ -215,12 +215,12 @@ function closeMenu() {
 
 const menuOptions = {
   work: [['All projects', 'projects'], ...projects.map((project, index) => [project.title, `project-${index}`])],
-  view: [['Show all windows', 'all'], ['Close all windows', 'close']],
+  view: [['Organize Windows', 'organize'], ['Show all windows', 'all'], ['Close all windows', 'close']],
   help: [['Use the Dock to browse', 'noop']],
 };
 
 function renderMenu(options) {
-  menu.innerHTML = options.map(([label, value]) =>
+  menu.innerHTML = options.filter(([, action]) => action !== 'organize' || !stacked.matches).map(([label, value]) =>
     `<button data-menu-action="${value}">${safe(label)}</button>`).join('');
   menu.hidden = false;
   const left = activeMenuButton.getBoundingClientRect().left;
@@ -300,6 +300,44 @@ try { applyAccent(localStorage.getItem('portfolio-accent') || accentInput.value)
 catch { applyAccent(accentInput.value); }
 document.querySelector('#open-appearance').addEventListener('click', () => appearance.showModal());
 
+function organizeWindows() {
+  if (stacked.matches) return;
+
+  const workspace = document.querySelector('.window-area');
+  maximizeButtons.forEach(restoreWindow);
+  syncDock();
+
+  const windows = [...workspace.querySelectorAll('.app-window:not([hidden]):not(.minimized)')]
+    .filter(win => !win.dataset.minimizing)
+    .map(win => {
+      windowResizeAnimations.get(win)?.cancel();
+      return { win, width: win.offsetWidth, height: win.offsetHeight };
+    })
+    .sort((a, b) => b.height - a.height);
+
+  const gap = 24;
+  const rows = [];
+  let nextTop = 0;
+
+  // Tallest first lets shorter windows fill space in any existing row.
+  for (const { win, width, height } of windows) {
+    let row = rows.find(candidate => candidate.nextLeft + width <= workspace.clientWidth);
+    if (!row) {
+      row = { top: nextTop, nextLeft: 0 };
+      rows.push(row);
+      nextTop += height + gap;
+    }
+
+    win.style.left = `${row.nextLeft}px`;
+    win.style.top = `${row.top}px`;
+    win.style.right = 'auto';
+    win.style.bottom = 'auto';
+    row.nextLeft += width + gap;
+  }
+
+  workspace.style.setProperty('--organized-height', `${nextTop}px`);
+}
+
 function runMenuAction(action) {
   if (action === 'home') {
     maximizeButtons.forEach(restoreWindow);
@@ -307,7 +345,8 @@ function runMenuAction(action) {
     window.scrollTo({ top: 0 });
     return;
   }
-  if (action === 'appearance') appearance.showModal();
+  if (action === 'organize') organizeWindows();
+  else if (action === 'appearance') appearance.showModal();
   else if (action === 'all') {
     document.querySelectorAll('.app-window:not(.project-detail-window)').forEach(win => {
       win.hidden = false;
