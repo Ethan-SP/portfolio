@@ -510,3 +510,23 @@ html.workspace-scroll-locked body { overflow: hidden; }
 @media (min-width: 901px) {
   .window-area { min-height: max(760px, var(--organized-height, 0px)); }
 }
+
+.hero-sidebar { min-width: 0; }
+.hero-activity {
+  width: clamp(140px, 22vw, 264px);
+  margin-top: 16px;
+}
+.hero-activity > div {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #ffffff26;
+  border-radius: 10px;
+  background: #24262c;
+}
+.hero-activity span, .hero-activity strong { display: block; }
+.hero-activity span { font-size: 11px; color: #b5b7bf; }
+.hero-activity strong { margin-top: 4px; font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .hero-sidebar { grid-row: 1; }
+  .hero-activity { width: min(100%, 264px); }
+}

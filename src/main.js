@@ -1,3 +1,4 @@
+import './activity.js';
 import './vendor/liquid-glass/liquidGlass.js';
 import {projects,photos} from './content.js';
 
