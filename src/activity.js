@@ -1,6 +1,4 @@
 const activity = document.querySelector('.hero-activity');
-const musicCard = activity.querySelector('[data-activity="music"]');
-const recentCard = activity.querySelector('[data-activity="recent"]');
 const gameCard = activity.querySelector('[data-activity="game"]');
 
 function showCard(card, text) {
@@ -10,11 +8,6 @@ function showCard(card, text) {
 
 const endpoint = import.meta.env.VITE_ACTIVITY_URL ||
   (import.meta.env.DEV ? '/activity.json' : undefined);
-
-function formatTrack(track) {
-  return typeof track?.title === 'string' && typeof track.artist === 'string'
-    ? `${track.title} · ${track.artist}` : '';
-}
 
 async function refreshActivity() {
   let snapshot;
@@ -28,10 +21,8 @@ async function refreshActivity() {
 
   const age = Date.now() - snapshot?.updatedAt;
   const fresh = age >= 0 && age < 45000;
-  showCard(musicCard, fresh ? formatTrack(snapshot.music) : '');
-  showCard(recentCard, fresh ? formatTrack(snapshot.recent) : '');
   showCard(gameCard, fresh && typeof snapshot.game === 'string' ? snapshot.game : '');
-  activity.hidden = musicCard.hidden && recentCard.hidden && gameCard.hidden;
+  activity.hidden = gameCard.hidden;
 }
 
 if (endpoint) {
