@@ -148,13 +148,49 @@ document.querySelectorAll('.app-window').forEach(win=>win.addEventListener('poin
 
 // Desktop window dragging and resizing; touch devices retain a readable stacked workspace.
 {
-  document.querySelectorAll('.window-titlebar').forEach(bar=>bar.addEventListener('pointerdown',event=>{
-    if(stacked.matches || event.target.closest('button'))return;const win=bar.closest('.app-window');if(win.classList.contains('maximized'))return;focusWindow(win);
-    const rect=win.getBoundingClientRect(),startX=event.clientX,startY=event.clientY;bar.setPointerCapture(event.pointerId);
-    const move=e=>{win.style.left=`${Math.max(0,rect.left+e.clientX-startX)}px`;win.style.top=`${Math.max(58,rect.top+e.clientY-startY)}px`;win.style.right='auto';win.style.bottom='auto'};
-    const done=()=>{bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',done)};
-    bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',done);
-  }));
+  for (const bar of document.querySelectorAll('.window-titlebar')) {
+    bar.addEventListener('pointerdown', event => {
+      if (stacked.matches || !event.isPrimary || event.button !== 0 ||
+          event.target.closest('button') || bar.hasPointerCapture(event.pointerId)) return;
+
+      const win = bar.closest('.app-window');
+      if (win.classList.contains('maximized') || windowResizeAnimations.get(win)?.playState === 'running') return;
+
+      const workspace = win.offsetParent;
+      const start = workspace.getBoundingClientRect();
+      const style = getComputedStyle(win);
+      const left = parseFloat(style.left);
+      const top = parseFloat(style.top);
+      const pointerId = event.pointerId;
+      let dragged = false;
+
+      event.preventDefault();
+      win.classList.add('is-dragging');
+      bar.setPointerCapture(pointerId);
+
+      const move = next => {
+        if (next.pointerId !== pointerId) return;
+        const bounds = workspace.getBoundingClientRect();
+        const dx = next.clientX - event.clientX + start.left - bounds.left;
+        const dy = next.clientY - event.clientY + start.top - bounds.top;
+        if (!dragged && Math.hypot(dx, dy) < 2) return;
+
+        dragged = true;
+        win.style.left = `${left + dx}px`;
+        win.style.top = `${top + dy}px`;
+        win.style.right = 'auto';
+        win.style.bottom = 'auto';
+      };
+      const finish = next => {
+        if (next.pointerId !== pointerId) return;
+        win.classList.remove('is-dragging');
+        bar.removeEventListener('pointermove', move);
+        bar.removeEventListener('lostpointercapture', finish);
+      };
+      bar.addEventListener('pointermove', move);
+      bar.addEventListener('lostpointercapture', finish);
+    });
+  }
   document.querySelectorAll('.resize-handle').forEach(handle=>handle.addEventListener('pointerdown',event=>{
     if(stacked.matches)return;
     const win=handle.closest('.app-window');if(win.classList.contains('maximized'))return;event.preventDefault();event.stopPropagation();focusWindow(win);
@@ -377,7 +413,7 @@ function updateScene(){
   scrollFrame=0;
   const y=window.scrollY;
   document.querySelector('.desktop')?.style.setProperty('--scene-shift',`${Math.min(y*.04,28)}px`);
-  if(!stacked.matches){document.querySelectorAll('.app-window').forEach((win,index)=>{const rect=win.getBoundingClientRect();if(rect.bottom>0&&rect.top<innerHeight){const center=rect.top+rect.height/2-innerHeight/2;win.style.setProperty('--scroll-shift',`${Math.max(-7,Math.min(7,-center*.008+(index%2?2:-2)))}px`);win.style.setProperty('--scroll-tilt',`${Math.max(-.35,Math.min(.35,-center*.0004))}deg`)}})}
+  if(!stacked.matches){document.querySelectorAll('.app-window').forEach((win,index)=>{if(win.classList.contains('is-dragging'))return;const rect=win.getBoundingClientRect();if(rect.bottom>0&&rect.top<innerHeight){const center=rect.top+rect.height/2-innerHeight/2;win.style.setProperty('--scroll-shift',`${Math.max(-7,Math.min(7,-center*.008+(index%2?2:-2)))}px`);win.style.setProperty('--scroll-tilt',`${Math.max(-.35,Math.min(.35,-center*.0004))}deg`)}})}
   dock?.classList.toggle('is-scrolled',y>48);
 }
 window.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScene)},{passive:true});window.addEventListener('resize',updateScene);updateScene();
