@@ -284,7 +284,7 @@ document.addEventListener('keydown', event => {
   trigger?.focus();
 });
 
-const words = ['circuits', 'code', 'curiosity', 'ideas'];
+const words = ['web apps', 'desktop tools'];
 const typedWord = document.querySelector('#typed-word');
 let wordIndex = 0;
 let characterCount = words[0].length;
