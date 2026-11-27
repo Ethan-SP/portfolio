@@ -284,7 +284,13 @@ document.addEventListener('keydown', event => {
   trigger?.focus();
 });
 
-const words = ['web apps', 'desktop tools'];
+const words = [
+  'Building web apps',
+  'Building desktop tools',
+  'Building Hardware',
+  'Silicon',
+  'The next generation of microchips',
+];
 const typedWord = document.querySelector('#typed-word');
 let wordIndex = 0;
 let characterCount = words[0].length;

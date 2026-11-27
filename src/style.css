@@ -445,7 +445,9 @@ html.workspace-scroll-locked body { overflow: hidden; }
   line-height: 1.2;
   margin-top: 8px;
 }
-.typed-wrap::before { content: "desktop tools"; }
+.desktop-welcome h1 .typed-wrap { white-space: normal; }
+.typed-wrap::before { content: "The next generation of microchips"; }
+.desktop-welcome h1 #typed-word { display: inline; }
 .hero-intro p {
   max-width: 45ch;
   margin: 0;
