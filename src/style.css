@@ -769,3 +769,31 @@ html.workspace-scroll-locked body { overflow: hidden; }
   vertical-align: -.06em;
   background: var(--portfolio-accent);
 }
+
+/* System Settings-style chrome, with the portfolio's working controls. */
+.appearance-panel {
+  width: min(760px, calc(100% - 24px));
+  border-color: #727277;
+  background: #242426;
+  box-shadow: 0 24px 76px #000a;
+}
+.appearance-panel .settings-titlebar {
+  background: #303033;
+  border-bottom-color: #ffffff12;
+}
+.settings-layout { grid-template-columns: minmax(170px, 28%) minmax(0, 1fr); }
+.settings-sidebar { background: #2b2b2e; border-right-color: #ffffff12; }
+.settings-sidebar input[type="search"] { background: #ffffff0d; }
+.settings-categories .settings-category[aria-current="true"] {
+  background: #ffffff24;
+  box-shadow: inset 0 1px #ffffff0a;
+}
+.appearance-panel section { padding: 20px 24px 28px; }
+.appearance-panel h2 { font-size: 24px; margin-bottom: 18px; }
+.settings-group { background: #303033; border-color: #ffffff0f; }
+.settings-accent-preview { background: #1c1c1e; border-color: #ffffff17; }
+@media (max-width: 560px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-sidebar { border-right: 0; }
+  .appearance-panel section { padding: 16px; }
+}
