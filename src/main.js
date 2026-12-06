@@ -313,6 +313,46 @@ menuLayoutObserver.observe(menuBar);
 menuLayoutObserver.observe(menuBar.querySelector('.menu-right'));
 
 const appearance = document.querySelector('.appearance-panel');
+const settingsSearch = appearance.querySelector('#settings-search');
+const settingsCategories = [...appearance.querySelectorAll('[data-settings-pane]')];
+const magnification = appearance.querySelector('#dock-magnification');
+const magnificationKey = 'portfolio-dock-magnification';
+
+function selectSettingsPane(selected) {
+  for (const category of settingsCategories) {
+    const active = category === selected;
+    if (active) category.setAttribute('aria-current', 'true');
+    else category.removeAttribute('aria-current');
+    document.getElementById(category.getAttribute('aria-controls')).hidden = !active;
+  }
+}
+
+for (const category of settingsCategories) {
+  category.addEventListener('click', () => selectSettingsPane(category));
+}
+
+settingsSearch.addEventListener('input', () => {
+  const query = settingsSearch.value.trim().toLowerCase();
+  for (const category of settingsCategories) {
+    const pane = document.getElementById(category.getAttribute('aria-controls'));
+    category.hidden = !`${category.textContent} ${pane.textContent}`.toLowerCase().includes(query);
+  }
+  appearance.querySelector('.settings-search-empty').hidden =
+    settingsCategories.some(category => !category.hidden);
+});
+
+try { magnification.checked = localStorage.getItem(magnificationKey) !== 'off'; }
+catch { /* Use the default when storage is unavailable. */ }
+function applyMagnification() {
+  launcher.classList.toggle('magnification-off', !magnification.checked);
+}
+magnification.addEventListener('change', () => {
+  applyMagnification();
+  try { localStorage.setItem(magnificationKey, magnification.checked ? 'on' : 'off'); }
+  catch { /* The preference still applies to this page. */ }
+});
+applyMagnification();
+
 const accentInput = document.querySelector('#accent-color');
 const presets = [...document.querySelectorAll('[data-accent]')];
 

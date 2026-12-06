@@ -673,3 +673,69 @@ html.workspace-scroll-locked body { overflow: hidden; }
   .appearance-panel section { padding: 16px; }
   .settings-group .accent-presets button { min-width: 44px; }
 }
+
+.appearance-panel { width: min(748px, calc(100% - 24px)); }
+.appearance-panel .settings-titlebar { min-height: 48px; }
+.settings-layout { min-height: 290px; }
+.settings-sidebar { padding: 12px 10px; }
+.settings-sidebar input[type="search"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  margin-bottom: 10px;
+  padding: 6px 9px;
+  border: 1px solid #ffffff20;
+  border-radius: 7px;
+  background: #171a22a3;
+  color: inherit;
+  font: 13px system-ui;
+}
+.settings-categories { display: grid; gap: 3px; }
+.settings-categories .settings-category {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.settings-categories .settings-category:hover { background: #ffffff0f; }
+.settings-categories .settings-category[aria-current="true"] { background: #ffffff21; }
+.settings-categories .settings-category[hidden] { display: none; }
+.settings-category-icon { width: 20px; height: 20px; border-radius: 6px; flex: none; }
+.appearance-category-icon { background: linear-gradient(135deg, #b8a3f2 50%, #554481 50%); }
+.dock-category-icon {
+  background: linear-gradient(180deg, #71a9e5, #4f6ea6);
+  box-shadow: inset 0 -5px #202a48;
+}
+.settings-search-empty, .settings-description { color: #b9bdc7; font-size: 13px; }
+.settings-group .settings-toggle {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4px;
+  background: linear-gradient(#555d70, #555d70) center / 36px 21px no-repeat;
+  border-radius: 7px;
+}
+.settings-toggle::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: #fff;
+}
+.settings-group .settings-toggle:checked {
+  background: linear-gradient(var(--portfolio-accent), var(--portfolio-accent)) center / 36px 21px no-repeat;
+}
+.settings-toggle:checked::before { translate: 16px 0; }
+.dock.magnification-off .dock-icon { transform: none; }
+@media (max-width: 560px) {
+  .settings-layout { min-height: 0; }
+  .settings-sidebar { display: block; border: 0; border-bottom: 1px solid #ffffff14; }
+  .settings-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
