@@ -82,20 +82,20 @@
           <span class="dock-icon"><img src="/media/dock/terminal.png" alt="" width="48" height="48" draggable="false"></span>
           <span class="dock-tooltip" aria-hidden="true">Work</span>
         </button>
+        <button type="button" class="dock-app" data-open="photos" aria-label="Open Photography">
+          <span class="dock-icon"><img src="/media/dock/photos.svg" alt="" width="48" height="48" draggable="false"></span>
+          <span class="dock-tooltip" aria-hidden="true">Photography</span>
+        </button>
+        <button type="button" class="dock-app" data-open="contact" aria-label="Open Contact">
+          <span class="dock-icon"><img src="/media/dock/contacts.svg" alt="" width="48" height="48" draggable="false"></span>
+          <span class="dock-tooltip" aria-hidden="true">Contact</span>
+        </button>
         <button type="button" class="dock-app" data-open="about" aria-label="Open About Me">
           <span class="dock-icon"><img src="/media/dock/notes.png" alt="" width="48" height="48" draggable="false"></span>
           <span class="dock-tooltip" aria-hidden="true">About Me</span>
         </button>
-        <button type="button" class="dock-app" data-open="photos" aria-label="Open Photography">
-          <span class="dock-icon"><img src="/media/dock/facetime.png" alt="" width="48" height="48" draggable="false"></span>
-          <span class="dock-tooltip" aria-hidden="true">Photography</span>
-        </button>
-        <button type="button" class="dock-app" data-open="contact" aria-label="Open Contact">
-          <span class="dock-icon"><img src="/media/dock/mail.png" alt="" width="48" height="48" draggable="false"></span>
-          <span class="dock-tooltip" aria-hidden="true">Contact</span>
-        </button>
         <button type="button" class="dock-app" id="open-appearance" aria-haspopup="dialog" aria-label="Open Appearance settings">
-          <span class="dock-icon"><img src="/media/dock/control-center.png" alt="" width="48" height="48" draggable="false"></span>
+          <span class="dock-icon"><img src="/media/dock/settings.svg" alt="" width="48" height="48" draggable="false"></span>
           <span class="dock-tooltip" aria-hidden="true">Settings</span>
         </button>
       </nav>
@@ -111,21 +111,33 @@
     <p class="search-empty" role="status" hidden>No matching apps or projects.</p>
   </dialog>
   <dialog class="appearance-panel" aria-labelledby="appearance-title">
-    <header><span>Settings</span><form method="dialog"><button aria-label="Close Appearance settings">×</button></form></header>
-    <section>
-      <h2 id="appearance-title">Appearance</h2>
-      <div class="appearance-row"><label for="accent-color">Accent color</label><input id="accent-color" type="color" value="#ff827c"></div>
-      <div class="accent-presets" role="group" aria-label="Accent presets">
-        <button type="button" data-accent="#a1a5ac" aria-label="Graphite"></button>
-        <button type="button" data-accent="#70aaff" aria-label="Blue"></button>
-        <button type="button" data-accent="#ad92ff" aria-label="Purple"></button>
-        <button type="button" data-accent="#f38bbb" aria-label="Pink"></button>
-        <button type="button" data-accent="#ff827c" aria-label="Red"></button>
-        <button type="button" data-accent="#efad64" aria-label="Orange"></button>
-        <button type="button" data-accent="#ebd16e" aria-label="Yellow"></button>
-        <button type="button" data-accent="#85cb99" aria-label="Green"></button>
-      </div>
-    </section>
+    <header class="settings-titlebar">
+      <form method="dialog"><button aria-label="Close Settings" class="settings-close"><span aria-hidden="true">×</span></button></form>
+      <span>Portfolio Settings</span>
+    </header>
+    <div class="settings-layout">
+      <aside class="settings-sidebar" aria-label="Settings category">
+        <div class="settings-category"><img src="/media/dock/settings.svg" alt="" width="22" height="22">Appearance</div>
+      </aside>
+      <section>
+        <h2 id="appearance-title">Appearance</h2>
+        <div class="settings-group">
+          <div class="appearance-row"><span id="preset-label">Accent color</span>
+            <div class="accent-presets" role="group" aria-labelledby="preset-label">
+              <button type="button" data-accent="#a1a5ac" aria-label="Graphite"></button>
+              <button type="button" data-accent="#70aaff" aria-label="Blue"></button>
+              <button type="button" data-accent="#ad92ff" aria-label="Purple"></button>
+              <button type="button" data-accent="#f38bbb" aria-label="Pink"></button>
+              <button type="button" data-accent="#ff827c" aria-label="Red"></button>
+              <button type="button" data-accent="#efad64" aria-label="Orange"></button>
+              <button type="button" data-accent="#ebd16e" aria-label="Yellow"></button>
+              <button type="button" data-accent="#85cb99" aria-label="Green"></button>
+            </div>
+          </div>
+          <div class="appearance-row"><label for="accent-color">Custom color</label><input id="accent-color" type="color" value="#ff827c"></div>
+        </div>
+      </section>
+    </div>
   </dialog>
 </body>
 </html>

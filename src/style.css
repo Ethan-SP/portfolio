@@ -553,11 +553,6 @@ html.workspace-scroll-locked body { overflow: hidden; }
   object-fit: contain;
   filter: drop-shadow(0 3px 4px #0007);
 }
-.dock #open-appearance .dock-icon {
-  background: linear-gradient(#5f6876, #333943);
-  border: 1px solid #ffffff40;
-}
-#open-appearance .dock-icon img { width: 68%; height: 68%; filter: invert(1); }
 .dock-app:hover, .dock-app:focus-visible { z-index: 2; }
 .dock-app:hover .dock-tooltip { bottom: 82px; }
 .dock-app.is-open::after { left: calc(50% - 2px); }
@@ -624,4 +619,57 @@ html.workspace-scroll-locked body { overflow: hidden; }
   .menubar .menu-right { gap: 2px; }
   .dock.liquidGlass { gap: 4px; padding: 6px 8px 10px; }
   .dock .dock-icon { width: 34px; height: 34px; }
+}
+
+.appearance-panel {
+  width: min(660px, calc(100% - 24px));
+  max-height: calc(100dvh - 40px - var(--safe-top) - var(--safe-bottom));
+  background: #22252d;
+  border-radius: 15px;
+}
+.appearance-panel .settings-titlebar {
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 0 12px 0 4px;
+  border-bottom: 1px solid #ffffff14;
+  background: #2c303a;
+  font-weight: 600;
+}
+.settings-titlebar .settings-close { display: grid; place-items: center; }
+.settings-close span {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ff6259;
+  color: #391817;
+  font: 15px/1 system-ui;
+}
+.settings-layout { display: grid; grid-template-columns: minmax(140px, 28%) minmax(0, 1fr); }
+.settings-sidebar { padding: 14px 10px; background: #292e39; border-right: 1px solid #ffffff14; }
+.settings-category {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding-inline: 8px;
+  border-radius: 7px;
+  background: #ffffff14;
+  color: #edf0f7;
+  font-size: 13px;
+  font-weight: 600;
+}
+.appearance-panel section { min-width: 0; padding: 24px; }
+.settings-group { padding: 0 12px; border: 1px solid #ffffff15; border-radius: 10px; background: #ffffff09; }
+.settings-group .appearance-row { min-height: 54px; gap: 8px; flex-wrap: wrap; padding-block: 4px; font-size: 14px; }
+.settings-group .appearance-row:last-child { border: 0; }
+.settings-group .accent-presets { margin: 0; }
+.settings-group .accent-presets button { min-width: 32px; }
+.settings-group .accent-presets button::before { width: 16px; height: 16px; }
+@media (max-width: 560px) {
+  .settings-layout { grid-template-columns: 1fr; }
+  .settings-sidebar { display: none; }
+  .appearance-panel section { padding: 16px; }
+  .settings-group .accent-presets button { min-width: 44px; }
 }
