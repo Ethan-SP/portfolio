@@ -1,10 +1,10 @@
 import './activity.js';
 import './vendor/liquid-glass/liquidGlass.js';
 import {projects,photos} from './content.js';
+import { enhanceDock, revealPortfolio } from './desktop-motion.js';
 
 const projectList=document.querySelector('#project-list');
 const photoWindow=document.querySelector('#photo-window-grid');
-const desktop=document.querySelector('.desktop');
 const detailWindow=document.querySelector('.project-detail-window');
 const detailContent=document.querySelector('#project-detail-content');
 let topZ=10;
@@ -32,15 +32,42 @@ photos.forEach(photo=>{
 });
 
 function focusWindow(win){topZ+=1;win.style.zIndex=String(topZ);document.querySelectorAll('.app-window').forEach(item=>item.classList.toggle('window-active',item===win))}
-function openWindow(name){const win=document.querySelector(`[data-window="${name}"]`);if(!win)return;win.hidden=false;win.classList.remove('minimized');win.style.display='';focusWindow(win);if(stacked.matches)win.scrollIntoView({block:'start'});}
-function closeWindow(win){win.hidden=true;restoreWindow(win.querySelector('.maximize-window'));syncDock();document.querySelector(`.dock-app[data-open="${win.dataset.window}"]`)?.classList.remove('is-open')}
+function openWindow(name) {
+  const win = document.querySelector(`[data-window="${name}"]`);
+  if (!win || win.dataset.minimizing) return;
+  const expanded = document.querySelector('.app-window.maximized');
+  if (expanded && expanded !== win) restoreWindow(expanded.querySelector('.maximize-window'));
+
+  win.hidden = false;
+  win.classList.remove('minimized');
+  win.style.display = '';
+  focusWindow(win);
+  syncDock();
+  const titleBar = win.querySelector('.window-titlebar');
+  const { top, bottom } = titleBar.getBoundingClientRect();
+  if (!win.classList.contains('maximized') &&
+      (stacked.matches || top < document.querySelector('.menubar').offsetHeight || bottom > innerHeight - 100)) {
+    titleBar.scrollIntoView({ block: 'start' });
+  }
+}
+
+function closeWindow(win) {
+  win.hidden = true;
+  restoreWindow(win.querySelector('.maximize-window'));
+  syncDock();
+}
 function showProject(index){const p=projects[index];if(!p)return;detailWindow.hidden=false;detailWindow.style.display='';detailWindow.classList.remove('minimized');detailContent.innerHTML=`<img class="detail-image" decoding="async" ${imageSources(p.image, '(max-width: 900px) 95vw, 520px')} src="${safe(p.image)}" alt="${safe(p.alt)}"><div class="detail-body"><p class="profile-label">${safe(p.type)} · ${safe(p.year)}</p><h3>${safe(p.title)}</h3><p>${safe(p.description)}</p>${p.url?`<a class="mail-button" href="${safe(p.url)}" target="_blank" rel="noopener noreferrer">View project <span>↗</span></a>`:''}</div>`;openWindow('detail')}
 
 projectList.addEventListener('click',event=>{const row=event.target.closest('[data-project]');if(row)showProject(Number(row.dataset.project))});
-document.querySelectorAll('.dock-app[data-open]').forEach(button=>button.addEventListener('click',()=>{const name=button.dataset.open;const win=document.querySelector(`[data-window="${name}"]`);if(win&&!win.hidden&&win.classList.contains('minimized')){win.classList.remove('minimized');win.style.display='';focusWindow(win);return}openWindow(name);button.classList.add('is-open')}));
 document.querySelectorAll('.close-window').forEach(button=>button.addEventListener('click',()=>closeWindow(button.closest('.app-window'))));
 const launcher = document.querySelector('.dock');
 const dockEdge = document.querySelector('.dock-edge');
+const dockApps = [...launcher.querySelectorAll('[data-open]')];
+
+for (const button of dockApps) {
+  button.addEventListener('click', () => openWindow(button.dataset.open));
+}
+enhanceDock(launcher, reducedMotion);
 
 function syncDock() {
   const expanded = document.querySelector('.app-window.maximized:not([hidden])');
@@ -48,6 +75,11 @@ function syncDock() {
   launcher.classList.toggle('auto-hidden', Boolean(expanded));
   launcher.classList.remove('edge-revealed');
   dockEdge.hidden = !expanded;
+
+  for (const button of dockApps) {
+    const win = document.querySelector(`[data-window="${button.dataset.open}"]`);
+    button.classList.toggle('is-open', !win.hidden && !win.classList.contains('minimized'));
+  }
 }
 function revealDock() {
   launcher.classList.add('edge-revealed');
@@ -276,7 +308,9 @@ function layoutMenuBar() {
   }
 }
 layoutMenuBar();
-new ResizeObserver(layoutMenuBar).observe(menuBar);
+const menuLayoutObserver = new ResizeObserver(layoutMenuBar);
+menuLayoutObserver.observe(menuBar);
+menuLayoutObserver.observe(menuBar.querySelector('.menu-right'));
 
 const appearance = document.querySelector('.appearance-panel');
 const accentInput = document.querySelector('#accent-color');
@@ -299,7 +333,49 @@ for (const button of presets) {
 accentInput.addEventListener('input', () => applyAccent(accentInput.value));
 try { applyAccent(localStorage.getItem('portfolio-accent') || accentInput.value); }
 catch { applyAccent(accentInput.value); }
-document.querySelector('#open-appearance').addEventListener('click', () => appearance.showModal());
+for (const button of document.querySelectorAll('#open-appearance, #menu-appearance')) {
+  button.addEventListener('click', () => appearance.showModal());
+}
+
+const search = document.querySelector('.portfolio-search');
+const searchInput = search.querySelector('input');
+const searchResults = search.querySelector('.search-results');
+const searchEmpty = search.querySelector('.search-empty');
+const searchableItems = [
+  ['Work', 'projects', 'App'],
+  ['About Me', 'about', 'App'],
+  ['Photography', 'photos', 'App'],
+  ['Contact', 'contact', 'App'],
+  ['Appearance', 'appearance', 'Settings'],
+  ...projects.map((project, index) => [project.title, `project-${index}`, project.type]),
+];
+
+function updateSearchResults() {
+  const query = searchInput.value.trim().toLowerCase();
+  const matches = searchableItems.filter(([title, , type]) =>
+    `${title} ${type}`.toLowerCase().includes(query));
+  searchResults.innerHTML = matches.map(([title, action, type]) =>
+    `<li><button type="button" data-search-action="${action}"><span>${safe(title)}</span><small>${safe(type)}</small></button></li>`
+  ).join('');
+  searchEmpty.hidden = matches.length > 0;
+}
+
+function selectSearchResult(button) {
+  if (!button) return;
+  search.close();
+  runMenuAction(button.dataset.searchAction);
+}
+
+document.querySelector('#open-search').addEventListener('click', () => {
+  searchInput.value = '';
+  updateSearchResults();
+  search.showModal();
+});
+searchInput.addEventListener('input', updateSearchResults);
+searchInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter') selectSearchResult(searchResults.querySelector('button'));
+});
+searchResults.addEventListener('click', event => selectSearchResult(event.target.closest('button')));
 
 function organizeWindows() {
   if (stacked.matches) return;
@@ -354,6 +430,7 @@ function runMenuAction(action) {
       win.style.display = '';
       win.classList.remove('minimized');
     });
+    syncDock();
   } else if (action === 'close') document.querySelectorAll('.app-window').forEach(closeWindow);
   else if (action.startsWith('project-')) showProject(Number(action.slice(8)));
   else if (action !== 'noop') openWindow(action);
@@ -426,36 +503,16 @@ resetTyping();
 const arizonaClock = new Intl.DateTimeFormat('en-US', {
   hour: 'numeric', minute: '2-digit', timeZone: 'America/Phoenix',
 });
+const arizonaDate = new Intl.DateTimeFormat('en-US', {
+  weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Phoenix',
+});
 function updateClock() {
-  document.querySelector('#menu-clock').textContent = `${arizonaClock.format(new Date())} MST`;
+  const now = new Date();
+  document.querySelector('#menu-date').textContent = arizonaDate.format(now);
+  const clock = document.querySelector('#menu-clock');
+  clock.textContent = `${arizonaClock.format(now)} MST`;
+  clock.dateTime = now.toISOString();
 }
 updateClock();
 setInterval(updateClock, 30000);
-
-// Reveal the desktop windows as scroll brings them into view; subtle scene depth on larger screens.
-if (!reducedMotion.matches && 'IntersectionObserver' in window) {
-const revealObserver = new IntersectionObserver((entries, observer) => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    entry.target.classList.add('is-revealed');
-    observer.unobserve(entry.target);
-  }
-}, { threshold: 0.08 });
-
-document.querySelectorAll('.app-window:not(.project-detail-window) .window-content, .desktop-photo-card').forEach(content => {
-  if (content.getBoundingClientRect().top < innerHeight - 64) return;
-  content.classList.add('scroll-reveal');
-  revealObserver.observe(content);
-});
-const dock=document.querySelector('.dock');
-let scrollFrame=0;
-function updateScene(){
-  scrollFrame=0;
-  const y=window.scrollY;
-  document.querySelector('.desktop')?.style.setProperty('--scene-shift',`${Math.min(y*.04,28)}px`);
-  if(!stacked.matches){document.querySelectorAll('.app-window').forEach((win,index)=>{if(win.classList.contains('is-dragging'))return;const rect=win.getBoundingClientRect();if(rect.bottom>0&&rect.top<innerHeight){const center=rect.top+rect.height/2-innerHeight/2;win.style.setProperty('--scroll-shift',`${Math.max(-7,Math.min(7,-center*.008+(index%2?2:-2)))}px`);win.style.setProperty('--scroll-tilt',`${Math.max(-.35,Math.min(.35,-center*.0004))}deg`)}})}
-  dock?.classList.toggle('is-scrolled',y>48);
-}
-window.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScene)},{passive:true});window.addEventListener('resize',updateScene);updateScene();
-
-}
+revealPortfolio(reducedMotion);

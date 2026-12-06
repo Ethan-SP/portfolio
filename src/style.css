@@ -7,7 +7,7 @@
 /* Dark macOS polish */
 :root{--window:#22242a;--line:#3a3c43;--graphite:#a1a5ac}
 .desktop{background:#1b1c20}
-.desktop::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 14% 12%,#383b42 0,#282a30 34%,#1b1c20 74%);transform:translate3d(0,var(--scene-shift,0px),0) scale(1.04);will-change:transform;pointer-events:none}
+.desktop::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 14% 12%,#383b42 0,#282a30 34%,#1b1c20 74%);pointer-events:none}
 .menubar{background:#101114e8;border-bottom-color:#ffffff16;color:#f0f1f3}
 .desktop-welcome h1 .typed-wrap{display:inline-block;min-width:10ch;color:#c2c5ca;font-variant-numeric:tabular-nums;white-space:nowrap}.desktop-welcome h1 #typed-word{display:inline-block;color:inherit;transition:opacity .24s}.desktop-welcome h1 #typed-word.changing{opacity:0}
 .desktop-welcome h1{letter-spacing:-.04em}
@@ -168,21 +168,6 @@ html { scroll-padding-block: calc(64px + var(--safe-top)) calc(96px + var(--safe
 /* Keep the lighter blur and rim on touch devices. */
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
   .menubar.liquidGlass::before, .dock.liquidGlass::before { filter: none; }
-}
-
-.scroll-reveal {
-  opacity: .15;
-  filter: blur(6px);
-  translate: 0 20px;
-  transition: opacity .65s ease-out, filter .65s ease-out, translate .65s cubic-bezier(.2,.7,.2,1);
-}
-.scroll-reveal.is-revealed, .scroll-reveal:focus-within {
-  opacity: 1;
-  filter: none;
-  translate: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .scroll-reveal { opacity: 1; filter: none; translate: none; transition: none; }
 }
 
 @media (max-width: 900px) {
@@ -482,17 +467,7 @@ html.workspace-scroll-locked body { overflow: hidden; }
   column-gap: .24em;
 }
 
-/* Color lives in the app tiles so the Dock glass stays neutral. */
-.dock-icon.icon-projects { background: linear-gradient(155deg, #40baff, #155cce); }
-.dock-icon.icon-about { background: linear-gradient(155deg, #bb87ff, #6841c5); }
-.dock-icon.icon-photos { background: linear-gradient(155deg, #ff985f, #c63769); }
-.dock-icon.icon-contact { background: linear-gradient(155deg, #36c9ab, #087866); }
-.dock-icon.icon-settings { background: linear-gradient(155deg, #7185a7, #3c4a69); }
-.dock-app .dock-icon {
-  color: #fff;
-  box-shadow: inset 0 1px #ffffff70, inset 0 -1px #0003, 0 3px 8px #0005;
-}
-.dock-icon svg { width: 54%; height: 54%; filter: drop-shadow(0 1px 1px #0004); }
+
 
 .app-window.is-dragging .window-titlebar { cursor: grabbing; }
 
@@ -529,4 +504,124 @@ html.workspace-scroll-locked body { overflow: hidden; }
 @media (max-width: 520px) {
   .hero-sidebar { grid-row: 1; }
   .hero-activity { width: min(100%, 264px); }
+}
+
+/* Desktop chrome adapted from Daniel Prior's portfolio. */
+.menubar.liquidGlass {
+  background: #131418e8;
+  border-color: transparent;
+  border-bottom-color: #ffffff29;
+}
+.menubar .menu-name { font-weight: 700; }
+.menubar .menu-right { gap: 8px; }
+.menu-utility {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.menu-utility:hover { background: #ffffff15; }
+.menu-utility img { filter: invert(1); }
+.menu-date { white-space: nowrap; }
+.desktop-credit a { text-decoration: underline; text-underline-offset: .2em; }
+
+.dock.liquidGlass {
+  gap: 8px;
+  padding: 8px 12px 10px;
+  border-radius: 19px;
+  background: #ffffff19;
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
+}
+.dock.liquidGlass::before { backdrop-filter: blur(18px) saturate(135%); }
+.dock .dock-app { transform: none; }
+.dock .dock-icon {
+  background: none;
+  box-shadow: none;
+  transform-origin: center bottom;
+  transform: translateX(var(--dock-spread, 0px)) scale(var(--dock-scale, 1));
+  transition: transform 160ms cubic-bezier(.22, 1, .36, 1);
+}
+.dock-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px #0007);
+}
+.dock #open-appearance .dock-icon {
+  background: linear-gradient(#5f6876, #333943);
+  border: 1px solid #ffffff40;
+}
+#open-appearance .dock-icon img { width: 68%; height: 68%; filter: invert(1); }
+.dock-app:hover, .dock-app:focus-visible { z-index: 2; }
+.dock-app:hover .dock-tooltip { bottom: 82px; }
+.dock-app.is-open::after { left: calc(50% - 2px); }
+
+.portfolio-search {
+  width: min(520px, calc(100% - 32px));
+  max-height: 72dvh;
+  margin: max(12dvh, calc(56px + var(--safe-top))) auto 0;
+  padding: 0;
+  color: #f4f4f5;
+  background: #202228f5;
+  border: 1px solid #ffffff38;
+  border-radius: 16px;
+  box-shadow: 0 24px 64px #0008;
+}
+.portfolio-search::backdrop { background: #0006; }
+.search-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #ffffff25;
+}
+.search-toolbar input, .search-toolbar button, .search-results button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.search-toolbar input { flex: 1; min-width: 0; padding: 0 8px; font-size: 16px; }
+.search-toolbar button { min-width: 44px; font-size: 22px; cursor: pointer; }
+.search-results { list-style: none; padding: 8px; margin: 0; }
+.search-results button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.search-results button:hover, .search-results button:focus-visible { background: #ffffff17; }
+.search-results small, .search-empty { color: #b9bdc7; }
+.search-empty { margin: 0 20px 20px; }
+
+@keyframes portrait-arrival {
+  from { opacity: .5; scale: .9; rotate: -5deg; filter: blur(5px); }
+  to { opacity: 1; scale: 1; rotate: 0deg; filter: none; }
+}
+@keyframes search-arrival {
+  from { opacity: .4; scale: .97; translate: 0 -8px; }
+  to { opacity: 1; scale: 1; translate: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-portrait { animation: portrait-arrival 680ms 120ms cubic-bezier(.16, 1, .3, 1) backwards; }
+  .portfolio-search[open] { animation: search-arrival 220ms cubic-bezier(.16, 1, .3, 1) both; }
+}
+@media (max-width: 900px) {
+  .menu-date { display: none; }
+  .menu-utility { width: 44px; }
+  .menubar .menu-right { gap: 2px; }
+  .dock.liquidGlass { gap: 4px; padding: 6px 8px 10px; }
+  .dock .dock-icon { width: 34px; height: 34px; }
 }
