@@ -1,3 +1,4 @@
+import { applySettings, readSettings } from './settings/preferences.js';
 import './activity.js';
 import './vendor/liquid-glass/liquidGlass.js';
 import {projects,photos} from './content.js';
@@ -308,77 +309,23 @@ const menuLayoutObserver = new ResizeObserver(layoutMenuBar);
 menuLayoutObserver.observe(menuBar);
 menuLayoutObserver.observe(menuBar.querySelector('.menu-right'));
 
-const appearance = document.querySelector('.appearance-panel');
-const settingsSearch = appearance.querySelector('#settings-search');
-const settingsCategories = [...appearance.querySelectorAll('[data-settings-pane]')];
-const magnification = appearance.querySelector('#dock-magnification');
-const magnificationKey = 'portfolio-dock-magnification';
+applySettings(readSettings());
+const settingsDialog = document.querySelector('.system-settings-dialog');
+let settingsModule;
 
-function selectSettingsPane(selected) {
-  for (const category of settingsCategories) {
-    const active = category === selected;
-    if (active) category.setAttribute('aria-current', 'true');
-    else category.removeAttribute('aria-current');
-    document.getElementById(category.getAttribute('aria-controls')).hidden = !active;
+async function openSystemSettings(pane) {
+  try {
+    settingsModule ??= import('./settings/SystemSettings.jsx');
+    const { openSettings } = await settingsModule;
+    openSettings(settingsDialog, pane);
+  } catch (error) {
+    settingsModule = undefined;
+    console.error('System Settings could not be opened.', error);
   }
 }
 
-for (const category of settingsCategories) {
-  category.addEventListener('click', () => selectSettingsPane(category));
-}
-
-settingsSearch.addEventListener('input', () => {
-  const query = settingsSearch.value.trim().toLowerCase();
-  for (const category of settingsCategories) {
-    const pane = document.getElementById(category.getAttribute('aria-controls'));
-    category.hidden = !`${category.textContent} ${pane.textContent}`.toLowerCase().includes(query);
-  }
-  appearance.querySelector('.settings-search-empty').hidden =
-    settingsCategories.some(category => !category.hidden);
-});
-settingsSearch.addEventListener('keydown', event => {
-  if (event.key !== 'Enter') return;
-  const firstMatch = settingsCategories.find(category => !category.hidden);
-  if (!firstMatch) return;
-  selectSettingsPane(firstMatch);
-  firstMatch.focus();
-});
-
-try { magnification.checked = localStorage.getItem(magnificationKey) !== 'off'; }
-catch { /* Use the default when storage is unavailable. */ }
-function applyMagnification() {
-  launcher.classList.toggle('magnification-off', !magnification.checked);
-}
-magnification.addEventListener('change', () => {
-  applyMagnification();
-  try { localStorage.setItem(magnificationKey, magnification.checked ? 'on' : 'off'); }
-  catch { /* The preference still applies to this page. */ }
-});
-applyMagnification();
-
-const accentInput = document.querySelector('#accent-color');
-const presets = [...document.querySelectorAll('[data-accent]')];
-
-function applyAccent(color) {
-  if (!/^#[0-9a-f]{6}$/i.test(color)) return;
-  document.documentElement.style.setProperty('--portfolio-accent', color);
-  accentInput.value = color;
-  for (const button of presets) {
-    button.setAttribute('aria-pressed', String(button.dataset.accent === color));
-  }
-  try { localStorage.setItem('portfolio-accent', color); } catch { /* Storage can be disabled. */ }
-}
-
-for (const button of presets) {
-  button.style.setProperty('--swatch', button.dataset.accent);
-  button.addEventListener('click', () => applyAccent(button.dataset.accent));
-}
-accentInput.addEventListener('input', () => applyAccent(accentInput.value));
-try { applyAccent(localStorage.getItem('portfolio-accent') || accentInput.value); }
-catch { applyAccent(accentInput.value); }
-for (const button of document.querySelectorAll('#open-appearance, #menu-appearance')) {
-  button.addEventListener('click', () => appearance.showModal());
-}
+document.querySelector('#open-appearance').addEventListener('click', () => openSystemSettings('general'));
+document.querySelector('#menu-appearance').addEventListener('click', () => openSystemSettings('appearance'));
 
 const search = document.querySelector('.portfolio-search');
 const searchInput = search.querySelector('input');
@@ -466,7 +413,7 @@ function runMenuAction(action) {
     return;
   }
   if (action === 'organize') organizeWindows();
-  else if (action === 'appearance') appearance.showModal();
+  else if (action === 'appearance') openSystemSettings('appearance');
   else if (action === 'all') {
     document.querySelectorAll('.app-window:not(.project-detail-window)').forEach(win => {
       win.hidden = false;

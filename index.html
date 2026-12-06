@@ -154,53 +154,6 @@
     <ul class="search-results" aria-label="Search results"></ul>
     <p class="search-empty" role="status" hidden>No matching apps or projects.</p>
   </dialog>
-  <dialog class="appearance-panel" aria-labelledby="settings-heading">
-    <header class="settings-titlebar">
-      <form method="dialog"><button aria-label="Close Settings" class="settings-close"><span aria-hidden="true">×</span></button></form>
-      <span id="settings-heading">System Settings <small>Portfolio</small></span>
-    </header>
-    <div class="settings-layout">
-      <aside class="settings-sidebar" aria-label="Settings categories">
-        <input id="settings-search" type="search" placeholder="Find a setting" aria-label="Find a setting">
-        <nav class="settings-categories" aria-label="Settings">
-          <button type="button" class="settings-category" data-settings-pane="appearance" aria-controls="settings-appearance" aria-current="true"><span class="settings-category-icon appearance-category-icon" aria-hidden="true"></span>Appearance</button>
-          <button type="button" class="settings-category" data-settings-pane="dock" aria-controls="settings-dock"><span class="settings-category-icon dock-category-icon" aria-hidden="true"></span>Dock</button>
-        </nav>
-        <p class="settings-search-empty" hidden>No matching settings.</p>
-      </aside>
-      <section id="settings-appearance" aria-labelledby="appearance-title">
-        <h2 id="appearance-title">Appearance</h2>
-        <div class="settings-accent-preview" aria-hidden="true">
-          <span class="settings-preview-dot"></span>
-          <span>Building <strong>Hardware</strong><span class="settings-preview-caret"></span></span>
-        </div>
-        <div class="settings-group">
-          <div class="appearance-row"><span id="preset-label">Accent color</span>
-            <div class="accent-presets" role="group" aria-labelledby="preset-label">
-              <button type="button" data-accent="#a1a5ac" aria-label="Graphite"></button>
-              <button type="button" data-accent="#70aaff" aria-label="Blue"></button>
-              <button type="button" data-accent="#ad92ff" aria-label="Purple"></button>
-              <button type="button" data-accent="#f38bbb" aria-label="Pink"></button>
-              <button type="button" data-accent="#ff827c" aria-label="Red"></button>
-              <button type="button" data-accent="#efad64" aria-label="Orange"></button>
-              <button type="button" data-accent="#ebd16e" aria-label="Yellow"></button>
-              <button type="button" data-accent="#85cb99" aria-label="Green"></button>
-            </div>
-          </div>
-          <div class="appearance-row"><label for="accent-color">Custom color</label><input id="accent-color" type="color" value="#ff827c"></div>
-        </div>
-      </section>
-      <section id="settings-dock" aria-labelledby="dock-settings-title" hidden>
-        <h2 id="dock-settings-title">Dock</h2>
-        <div class="settings-group">
-          <div class="appearance-row">
-            <label for="dock-magnification">Magnification</label>
-            <input id="dock-magnification" class="settings-toggle" type="checkbox" role="switch" checked>
-          </div>
-        </div>
-        <p class="settings-description">Enlarge Dock icons as you move the pointer over them.</p>
-      </section>
-    </div>
-  </dialog>
+  <dialog class="system-settings-dialog" aria-label="System Settings · Portfolio demo"></dialog>
 </body>
 </html>

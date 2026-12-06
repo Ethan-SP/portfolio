@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  plugins: [{
+  plugins: [tailwindcss(), {
     name: 'local-portfolio-activity',
     configureServer(server) {
       server.middlewares.use('/activity.json', async (_request, response) => {
