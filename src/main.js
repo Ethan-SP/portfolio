@@ -340,6 +340,13 @@ settingsSearch.addEventListener('input', () => {
   appearance.querySelector('.settings-search-empty').hidden =
     settingsCategories.some(category => !category.hidden);
 });
+settingsSearch.addEventListener('keydown', event => {
+  if (event.key !== 'Enter') return;
+  const firstMatch = settingsCategories.find(category => !category.hidden);
+  if (!firstMatch) return;
+  selectSettingsPane(firstMatch);
+  firstMatch.focus();
+});
 
 try { magnification.checked = localStorage.getItem(magnificationKey) !== 'off'; }
 catch { /* Use the default when storage is unavailable. */ }
