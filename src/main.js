@@ -1,10 +1,10 @@
 import './activity.js';
 import './vendor/liquid-glass/liquidGlass.js';
 import {projects,photos} from './content.js';
+import { initializeLibraries } from './library-views.js';
 import { enhanceDock, revealPortfolio } from './desktop-motion.js';
 
 const projectList=document.querySelector('#project-list');
-const photoWindow=document.querySelector('#photo-window-grid');
 const detailWindow=document.querySelector('.project-detail-window');
 const detailContent=document.querySelector('#project-detail-content');
 let topZ=10;
@@ -21,15 +21,11 @@ const iconFor=(type='')=>/CIRCUIT|EMBEDDED|HARDWARE/i.test(type)?'⌁':/CODE|SOF
 
 projects.forEach((project,index)=>{
   const row=document.createElement('button');row.className='project-row';row.type='button';row.dataset.project=String(index);
-  row.innerHTML=`<span class="file-icon">${iconFor(project.type)}</span><span class="file-copy"><b>${safe(project.title)}</b><small>${safe(project.type)} · ${safe(project.year)}</small></span><span class="row-chevron">›</span>`;
+  row.innerHTML=`<span class="file-icon">${iconFor(project.type)}</span><img class="finder-thumbnail" src="${safe(project.image)}" alt="" loading="lazy" ${imageSources(project.image, '160px')}><span class="file-copy"><b>${safe(project.title)}</b><small>${safe(project.type)} · ${safe(project.year)}</small></span><span class="row-chevron">›</span>`;
   projectList.append(row);
 });
 
-photos.forEach(photo=>{
-  const card=document.createElement('figure');card.className='desktop-photo-card';
-  card.innerHTML=`<img src="${safe(photo.image)}" alt="${safe(photo.alt)}" loading="lazy" decoding="async" ${imageSources(photo.image, '(max-width: 900px) 45vw, 250px')}><figcaption><b>${safe(photo.title)}</b><span>${safe(photo.place)}</span></figcaption>`;
-  photoWindow.append(card);
-});
+initializeLibraries(projects, photos);
 
 function focusWindow(win){topZ+=1;win.style.zIndex=String(topZ);document.querySelectorAll('.app-window').forEach(item=>item.classList.toggle('window-active',item===win))}
 function openWindow(name) {
@@ -389,7 +385,7 @@ const searchInput = search.querySelector('input');
 const searchResults = search.querySelector('.search-results');
 const searchEmpty = search.querySelector('.search-empty');
 const searchableItems = [
-  ['Work', 'projects', 'App'],
+  ['Finder', 'projects', 'Work'],
   ['About Me', 'about', 'App'],
   ['Photography', 'photos', 'App'],
   ['Contact', 'contact', 'App'],

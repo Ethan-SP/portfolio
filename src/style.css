@@ -800,3 +800,147 @@ html.workspace-scroll-locked body { overflow: hidden; }
 
 /* These assets have a wider transparent margin than the Notes tile. */
 .dock-icon-padded img { scale: 1.17; }
+
+/* Finder and Photos share a sidebar and independently scrolling content. */
+.file-browser, .photo-library {
+  display: grid;
+  grid-template-columns: minmax(100px, 26%) minmax(0, 1fr);
+  background: #242426;
+}
+.library-sidebar {
+  padding: 12px 7px;
+  background: #2e2e31;
+  border-right: 1px solid #ffffff15;
+}
+.library-sidebar > span {
+  display: block;
+  padding: 2px 8px 5px;
+  color: #b4b4bb;
+  font-size: 11px;
+  font-weight: 600;
+}
+.library-sidebar button {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #eeeeef;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.library-sidebar button:hover { background: #ffffff12; }
+.library-sidebar button[aria-current="true"] { background: #ffffff25; }
+.library-main { min-width: 0; overflow: auto; }
+.library-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  min-height: 44px;
+  padding: 5px 10px;
+  background: #2a2a2d;
+  border-bottom: 1px solid #ffffff14;
+  color: #eeeef0;
+  font-size: 13px;
+}
+.library-toolbar strong { flex: 1; overflow-wrap: anywhere; }
+.view-options { display: flex; flex: none; gap: 2px; }
+.view-options button, .photo-viewer-toolbar button {
+  min-width: 34px;
+  min-height: 34px;
+  padding-inline: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: #ffffff13;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.view-options button:hover, .photo-viewer-toolbar button:hover { background: #ffffff25; }
+.view-options button[aria-pressed="true"] { background: #ffffff32; }
+.view-options button:disabled { opacity: .4; cursor: default; }
+#finder-search {
+  width: 105px;
+  max-width: 100%;
+  min-height: 32px;
+  border: 1px solid #ffffff1f;
+  border-radius: 6px;
+  padding-inline: 6px;
+  color: inherit;
+  background: #171719;
+  font: inherit;
+}
+.library-status, .photo-library-count, .library-empty { color: #b9b9c0; font-size: 12px; }
+.library-status, .library-empty { padding: 8px 12px; }
+.file-browser .library-status { position: static; height: auto; border-top: 1px solid #ffffff13; text-align: center; }
+.project-list .project-row[hidden], .library-empty[hidden] { display: none; }
+.finder-thumbnail { display: none; }
+.finder-icon-view {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(126px, 100%), 1fr));
+  gap: 4px;
+}
+.finder-icon-view .project-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  gap: 6px;
+  text-align: center;
+}
+.finder-icon-view .finder-thumbnail {
+  display: block;
+  width: 92px;
+  max-width: 100%;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.finder-icon-view :is(.file-icon, .row-chevron) { display: none; }
+.photos-window .photo-window-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(112px, 100%), 1fr));
+  gap: 4px;
+  padding: 8px;
+}
+.photos-window .desktop-photo-card { padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.photos-window .desktop-photo-card img { aspect-ratio: 1; border-radius: 3px; }
+.photos-window .desktop-photo-card:hover img { opacity: .85; }
+.photo-viewer {
+  width: min(960px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid #77777e;
+  border-radius: 13px;
+  background: #171719;
+  color: #eeeef0;
+}
+.photo-viewer::backdrop { background: #000b; }
+.photo-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #2b2b2e;
+  color: #efeff1;
+  font-size: 13px;
+}
+.photo-viewer-toolbar button { min-height: 44px; min-width: 44px; }
+.photo-viewer figure { margin: 0; }
+.photo-viewer figure img { display: block; width: 100%; height: min(65dvh, 640px); object-fit: contain; }
+.photo-viewer figcaption { display: grid; gap: 4px; padding: 12px 16px; }
+.photo-viewer figcaption span { color: #b9b9c0; font-size: 12px; }
+.settings-titlebar small { margin-inline-start: 6px; color: #b9b9c0; font-weight: 400; }
+@media (max-width: 560px) {
+  .file-browser, .photo-library { grid-template-columns: minmax(0, 1fr); }
+  .library-sidebar { border-right: 0; border-bottom: 1px solid #ffffff15; padding-block: 5px; }
+  .library-sidebar > span { display: none; }
+  .library-sidebar > div { display: flex; flex-wrap: wrap; gap: 2px; }
+  .library-sidebar button { width: auto; min-height: 44px; }
+  .library-toolbar .view-options button { min-width: 44px; min-height: 44px; }
+  #finder-search { min-height: 44px; }
+}

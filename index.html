@@ -44,8 +44,26 @@
       <hr class="workspace-divider">
       <section class="window-area" aria-label="Portfolio windows">
         <article class="app-window projects-window" data-window="projects" style="--window-order:1">
-          <header class="window-titlebar" data-drag-handle><div class="traffic-lights"><button class="traffic close-window" aria-label="Close window"></button><button class="traffic minimize-window" aria-label="Minimize window"></button><button class="traffic maximize-window" aria-label="Maximize window"></button></div><h2>Projects</h2><span class="window-tools">•••</span></header>
-          <div class="window-content"><div class="window-toolbar"><span>On My Mac</span><span>⌕</span></div><div class="project-list" id="project-list"></div></div>
+          <header class="window-titlebar" data-drag-handle><div class="traffic-lights"><button class="traffic close-window" aria-label="Close window"></button><button class="traffic minimize-window" aria-label="Minimize window"></button><button class="traffic maximize-window" aria-label="Maximize window"></button></div><h2>Finder</h2><span aria-hidden="true"></span></header>
+          <div class="window-content file-browser">
+            <nav class="library-sidebar" aria-label="Project folders">
+              <span>Favorites</span>
+              <div id="finder-folders"></div>
+            </nav>
+            <div class="library-main">
+              <div class="library-toolbar">
+                <strong id="finder-location">Projects</strong>
+                <div class="view-options" role="group" aria-label="Finder view">
+                  <button type="button" data-finder-view="icons" aria-label="Icon view" aria-pressed="false">▦</button>
+                  <button type="button" data-finder-view="list" aria-label="List view" aria-pressed="true">☰</button>
+                </div>
+                <input id="finder-search" type="search" placeholder="Search" aria-label="Search projects">
+              </div>
+              <div class="project-list" id="project-list"></div>
+              <p class="library-empty" id="finder-empty" hidden>No matching projects.</p>
+              <footer class="library-status" id="finder-status" aria-live="polite"></footer>
+            </div>
+          </div>
           <span class="resize-handle" aria-hidden="true"></span>
         </article>
         <article class="app-window about-window" data-window="about" style="--window-order:2">
@@ -61,8 +79,20 @@
           <span class="resize-handle" aria-hidden="true"></span>
         </article>
         <article class="app-window photos-window" data-window="photos" style="--window-order:3">
-          <header class="window-titlebar" data-drag-handle><div class="traffic-lights"><button class="traffic close-window" aria-label="Close window"></button><button class="traffic minimize-window" aria-label="Minimize window"></button><button class="traffic maximize-window" aria-label="Maximize window"></button></div><h2>Photography</h2><span class="window-tools">•••</span></header>
-          <div class="window-content"><div class="photo-window-grid" id="photo-window-grid"></div></div>
+          <header class="window-titlebar" data-drag-handle><div class="traffic-lights"><button class="traffic close-window" aria-label="Close window"></button><button class="traffic minimize-window" aria-label="Minimize window"></button><button class="traffic maximize-window" aria-label="Maximize window"></button></div><h2>Photos</h2><span aria-hidden="true"></span></header>
+          <div class="window-content photo-library">
+            <nav class="library-sidebar" aria-label="Photo albums">
+              <span>Albums</span>
+              <div id="photo-albums"></div>
+            </nav>
+            <div class="library-main">
+              <div class="library-toolbar">
+                <strong id="photo-library-title">Library</strong>
+                <span class="photo-library-count" id="photo-library-count"></span>
+              </div>
+              <div class="photo-window-grid" id="photo-window-grid"></div>
+            </div>
+          </div>
           <span class="resize-handle" aria-hidden="true"></span>
         </article>
         <article class="app-window contact-window" data-window="contact" style="--window-order:4">
@@ -78,9 +108,9 @@
       </section>
       <button class="dock-edge" type="button" aria-label="Show Dock"></button>
       <nav class="dock liquidGlass blur-8" aria-label="Portfolio launcher">
-        <button type="button" class="dock-app" data-open="projects" aria-label="Open Projects">
-          <span class="dock-icon dock-icon-padded"><img src="/media/dock/terminal.png" alt="" width="48" height="48" draggable="false"></span>
-          <span class="dock-tooltip" aria-hidden="true">Work</span>
+        <button type="button" class="dock-app" data-open="projects" aria-label="Open Finder">
+          <span class="dock-icon dock-icon-padded"><img src="/media/dock/finder.png" alt="" width="48" height="48" draggable="false"></span>
+          <span class="dock-tooltip" aria-hidden="true">Finder</span>
         </button>
         <button type="button" class="dock-app" data-open="photos" aria-label="Open Photography">
           <span class="dock-icon dock-icon-padded"><img src="/media/dock/photos.png" alt="" width="48" height="48" draggable="false"></span>
@@ -102,6 +132,20 @@
       <div class="desktop-footer"><span>© 2026 ETHAN PATEL</span><span>MADE WITH CURIOSITY <span class="footer-cursor">_</span></span></div>
     </main>
   </div>
+  <dialog class="photo-viewer" aria-labelledby="photo-viewer-title">
+    <header class="photo-viewer-toolbar">
+      <form method="dialog"><button type="submit">Back to Library</button></form>
+      <output id="photo-viewer-position"></output>
+      <div class="view-options" role="group" aria-label="Browse photos">
+        <button type="button" id="photo-prev" aria-label="Previous photo">‹</button>
+        <button type="button" id="photo-next" aria-label="Next photo">›</button>
+      </div>
+    </header>
+    <figure>
+      <img id="photo-viewer-image" alt="">
+      <figcaption><strong id="photo-viewer-title"></strong><span id="photo-viewer-place"></span></figcaption>
+    </figure>
+  </dialog>
   <dialog class="portfolio-search" aria-label="Search portfolio">
     <div class="search-toolbar">
       <input type="search" placeholder="Search this portfolio" aria-label="Search apps and projects" autofocus>
@@ -113,7 +157,7 @@
   <dialog class="appearance-panel" aria-labelledby="settings-heading">
     <header class="settings-titlebar">
       <form method="dialog"><button aria-label="Close Settings" class="settings-close"><span aria-hidden="true">×</span></button></form>
-      <span id="settings-heading">Portfolio Settings</span>
+      <span id="settings-heading">System Settings <small>Portfolio</small></span>
     </header>
     <div class="settings-layout">
       <aside class="settings-sidebar" aria-label="Settings categories">
