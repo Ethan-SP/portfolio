@@ -1,35 +1,118 @@
-import { applySettings, readSettings } from './settings/preferences.js';
+import { applySettings, readSettings, saveSettings } from './settings/preferences.js';
 import './activity.js';
 import './vendor/liquid-glass/liquidGlass.js';
-import {projects,photos} from './content.js';
-import { initializeLibraries } from './library-views.js';
-import { enhanceDock, revealPortfolio } from './desktop-motion.js';
+import { projects } from './content.js';
+import { enhanceBackgroundDots, enhanceDock, enhancePortrait, revealPortfolio } from './desktop-motion.js';
 
-const projectList=document.querySelector('#project-list');
-const detailWindow=document.querySelector('.project-detail-window');
-const detailContent=document.querySelector('#project-detail-content');
-let topZ=10;
+let topZ = 10;
+let focusedWindow = null;
+const appWindows = [...document.querySelectorAll('.app-window')];
 const stacked = matchMedia('(max-width: 900px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-function imageSources(url, sizes) {
-  if (!url.startsWith('/media/') || !url.endsWith('-960.webp')) return '';
-  return `srcset="${safe(url.replace('-960.webp', '-480.webp'))} 480w, ${safe(url)} 960w" sizes="${sizes}"`;
+const safe=(value='')=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const finderMount = document.querySelector('.finder-app-mount');
+let finderModule;
+function loadFinder() {
+  finderModule ??= import('./finder/FinderApp.jsx')
+    .then(({ mountFinder }) => {
+      finderMount.textContent = '';
+      mountFinder(finderMount);
+      return true;
+    })
+    .catch(error => {
+      finderModule = undefined;
+      finderMount.textContent = 'Finder could not load. Reopen the app to retry.';
+      console.error(error);
+      return false;
+    });
+  return finderModule;
+}
+const finderObserver = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) {
+    loadFinder();
+    finderObserver.disconnect();
+  }
+});
+finderObserver.observe(finderMount);
+
+const photosMount = document.querySelector('.photos-app-mount');
+let photosModule;
+function loadPhotos() {
+  photosModule ??= import('./photos/PhotosApp.jsx')
+    .then(({ mountPhotos }) => mountPhotos(photosMount))
+    .catch(() => {
+      photosModule = undefined;
+      photosMount.textContent = 'Photos could not load. Reopen the app to retry.';
+    });
+}
+const photosObserver = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) {
+    loadPhotos();
+    photosObserver.disconnect();
+  }
+});
+photosObserver.observe(photosMount);
+
+const notesMount = document.querySelector('.notes-app-mount');
+let notesModule;
+function loadNotes() {
+  notesModule ??= import('./notes/NotesApp.jsx')
+    .then(({ mountNotes }) => mountNotes(notesMount))
+    .catch(() => {
+      notesModule = undefined;
+      notesMount.textContent = 'Notes could not load. Reopen the app to retry.';
+    });
+}
+const notesObserver = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) {
+    loadNotes();
+    notesObserver.disconnect();
+  }
+});
+notesObserver.observe(notesMount);
+
+const contactsMount = document.querySelector('.contacts-app-mount');
+let contactsModule;
+function loadContacts() {
+  contactsModule ??= import('./contacts/ContactsApp.jsx')
+    .then(({ mountContacts }) => mountContacts(contactsMount))
+    .catch(() => {
+      contactsModule = undefined;
+      contactsMount.textContent = 'Contacts could not load. Reopen the app to retry.';
+    });
+}
+const contactsObserver = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) {
+    loadContacts();
+    contactsObserver.disconnect();
+  }
+});
+contactsObserver.observe(contactsMount);
+
+function setFocusedWindow(win) {
+  focusedWindow = win;
+  syncFocusedApp();
 }
 
-const safe=(value='')=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const iconFor=(type='')=>/CIRCUIT|EMBEDDED|HARDWARE/i.test(type)?'⌁':/CODE|SOFTWARE/i.test(type)?'⌘':'▣';
+function focusWindow(win) {
+  if (focusedWindow === win) return;
+  win.style.zIndex = String(++topZ);
+  setFocusedWindow(win);
+}
 
-projects.forEach((project,index)=>{
-  const row=document.createElement('button');row.className='project-row';row.type='button';row.dataset.project=String(index);
-  row.innerHTML=`<span class="file-icon">${iconFor(project.type)}</span><img class="finder-thumbnail" src="${safe(project.image)}" alt="" loading="lazy" ${imageSources(project.image, '160px')}><span class="file-copy"><b>${safe(project.title)}</b><small>${safe(project.type)} · ${safe(project.year)}</small></span><span class="row-chevron">›</span>`;
-  projectList.append(row);
-});
+function focusNextWindow(win) {
+  if (focusedWindow !== win) return;
+  const next = appWindows.filter(item => !item.hidden && !item.classList.contains('minimized') && !item.dataset.minimizing)
+    .reduce((front, item) => !front || Number(item.style.zIndex) > Number(front.style.zIndex) ? item : front, null);
+  setFocusedWindow(next);
+}
 
-initializeLibraries(projects, photos);
-
-function focusWindow(win){topZ+=1;win.style.zIndex=String(topZ);document.querySelectorAll('.app-window').forEach(item=>item.classList.toggle('window-active',item===win))}
 function openWindow(name) {
+  if (name === 'projects') loadFinder();
+  if (name === 'photos') loadPhotos();
+  if (name === 'about') loadNotes();
+  if (name === 'contact') loadContacts();
   const win = document.querySelector(`[data-window="${name}"]`);
   if (!win || win.dataset.minimizing) return;
   const expanded = document.querySelector('.app-window.maximized');
@@ -50,12 +133,16 @@ function openWindow(name) {
 
 function closeWindow(win) {
   win.hidden = true;
+  focusNextWindow(win);
   restoreWindow(win.querySelector('.maximize-window'));
   syncDock();
 }
-function showProject(index){const p=projects[index];if(!p)return;detailWindow.hidden=false;detailWindow.style.display='';detailWindow.classList.remove('minimized');detailContent.innerHTML=`<img class="detail-image" decoding="async" ${imageSources(p.image, '(max-width: 900px) 95vw, 520px')} src="${safe(p.image)}" alt="${safe(p.alt)}"><div class="detail-body"><p class="profile-label">${safe(p.type)} · ${safe(p.year)}</p><h3>${safe(p.title)}</h3><p>${safe(p.description)}</p>${p.url?`<a class="mail-button" href="${safe(p.url)}" target="_blank" rel="noopener noreferrer">View project <span>↗</span></a>`:''}</div>`;openWindow('detail')}
+async function showProject(index) {
+  if (!projects[index]) return;
+  openWindow('projects');
+  if (await loadFinder()) finderMount.dispatchEvent(new CustomEvent('finder-preview', { detail: `project-${index}` }));
+}
 
-projectList.addEventListener('click',event=>{const row=event.target.closest('[data-project]');if(row)showProject(Number(row.dataset.project))});
 document.querySelectorAll('.close-window').forEach(button=>button.addEventListener('click',()=>closeWindow(button.closest('.app-window'))));
 const launcher = document.querySelector('.dock');
 const dockEdge = document.querySelector('.dock-edge');
@@ -99,7 +186,7 @@ for (const button of document.querySelectorAll('.minimize-window')) {
     const win = button.closest('.app-window');
     if (win.dataset.minimizing) return;
     win.dataset.minimizing = 'true';
-    const name = win.dataset.window === 'detail' ? 'projects' : win.dataset.window;
+    const name = win.dataset.window;
     const appButton = launcher.querySelector(`[data-open="${name}"]`);
     if (appButton && !reducedMotion.matches && win.animate) {
       const from = win.getBoundingClientRect();
@@ -121,6 +208,7 @@ for (const button of document.querySelectorAll('.minimize-window')) {
     restoreWindow(win.querySelector('.maximize-window'));
     win.classList.add('minimized');
     win.style.display = 'none';
+    focusNextWindow(win);
     syncDock();
     appButton?.focus({ preventScroll: true });
   });
@@ -147,7 +235,9 @@ function toggleExpandedWindow(button) {
   syncDock();
 
   if (reducedMotion.matches || !win.animate) return;
-  const after = win.getBoundingClientRect();
+  const { left, top } = win.getBoundingClientRect();
+  const after = { left, top, width: win.offsetWidth, height: win.offsetHeight };
+  const endScale = getComputedStyle(win).getPropertyValue('--window-focus-scale').trim() || '1';
   if (!before.width || !before.height || !after.width || !after.height) return;
 
   const animation = win.animate([
@@ -156,7 +246,7 @@ function toggleExpandedWindow(button) {
       translate: `${before.left - after.left}px ${before.top - after.top}px`,
       scale: `${before.width / after.width} ${before.height / after.height}`,
     },
-    { transformOrigin: 'top left', translate: '0px 0px', scale: '1 1' },
+    { transformOrigin: 'top left', translate: '0px 0px', scale: endScale },
   ], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   windowResizeAnimations.set(win, animation);
 }
@@ -168,13 +258,16 @@ for (const button of maximizeButtons) {
 stacked.addEventListener('change', () => { maximizeButtons.forEach(restoreWindow); syncDock(); });
 syncDock();
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !document.querySelector('dialog[open]') &&
+  if (event.key === 'Escape' && !document.querySelector('dialog[open], .control-center:popover-open') &&
       document.querySelector('#menubar-dropdown').hidden) {
     const expandedButton = document.querySelector('.app-window.maximized .maximize-window');
     if (expandedButton) toggleExpandedWindow(expandedButton);
   }
 });
-document.querySelectorAll('.app-window').forEach(win=>win.addEventListener('pointerdown',()=>focusWindow(win)));
+for (const win of appWindows) {
+  win.addEventListener('pointerdown', () => focusWindow(win));
+  win.addEventListener('focusin', () => focusWindow(win));
+}
 
 // Desktop window dragging and resizing; touch devices retain a readable stacked workspace.
 {
@@ -224,8 +317,8 @@ document.querySelectorAll('.app-window').forEach(win=>win.addEventListener('poin
   document.querySelectorAll('.resize-handle').forEach(handle=>handle.addEventListener('pointerdown',event=>{
     if(stacked.matches)return;
     const win=handle.closest('.app-window');if(win.classList.contains('maximized'))return;event.preventDefault();event.stopPropagation();focusWindow(win);
-    const rect=win.getBoundingClientRect(),startX=event.clientX,startY=event.clientY;handle.setPointerCapture(event.pointerId);
-    const move=e=>{win.style.width=`${Math.max(300,rect.width+e.clientX-startX)}px`;win.style.height=`${Math.max(220,rect.height+e.clientY-startY)}px`};
+    const width=win.offsetWidth,height=win.offsetHeight,startX=event.clientX,startY=event.clientY;handle.setPointerCapture(event.pointerId);
+    const move=e=>{win.style.width=`${Math.max(300,width+e.clientX-startX)}px`;win.style.height=`${Math.max(220,height+e.clientY-startY)}px`};
     const done=()=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',done)};
     handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',done);
   }));
@@ -234,6 +327,8 @@ document.querySelectorAll('.app-window').forEach(win=>win.addEventListener('poin
 const menu = document.querySelector('#menubar-dropdown');
 const menuBar = document.querySelector('.menubar');
 const nameButton = menuBar.querySelector('.menu-name');
+const appleMark = menuBar.querySelector('.apple-mark');
+const portfolioName = nameButton.textContent;
 const trailingButtons = [...menuBar.querySelectorAll('.menu-left button')].filter(button => button !== nameButton);
 let activeMenuButton;
 
@@ -293,7 +388,7 @@ function layoutMenuBar() {
   const gap = parseFloat(getComputedStyle(nameButton.parentElement).columnGap) || 0;
   const available = menuBar.clientWidth - parseFloat(styles.paddingLeft) -
     parseFloat(styles.paddingRight) - document.querySelector('.menu-right').offsetWidth - 24;
-  let used = nameButton.offsetWidth;
+  let used = appleMark.offsetWidth + gap + nameButton.offsetWidth;
   let overflow = menuBar.clientWidth <= 360;
   for (const button of trailingButtons) {
     const wasHidden = button.hidden;
@@ -313,11 +408,45 @@ applySettings(readSettings());
 const settingsDialog = document.querySelector('.system-settings-dialog');
 let settingsModule;
 
+function syncFocusedApp() {
+  for (const item of appWindows) {
+    item.classList.toggle('window-active', item === focusedWindow && !settingsDialog.open);
+  }
+  const title = settingsDialog.open ? 'System Settings' : focusedWindow?.querySelector('.window-titlebar h2')?.textContent;
+  const label = title || portfolioName;
+  if (nameButton.textContent === label) return;
+  closeMenu();
+  nameButton.textContent = label;
+  layoutMenuBar();
+}
+
+settingsDialog.addEventListener('close', syncFocusedApp);
+settingsDialog.addEventListener('click', event => {
+  if (event.target !== settingsDialog) return;
+  const { left, right, top, bottom } = settingsDialog.getBoundingClientRect();
+  if (event.clientX >= left && event.clientX < right &&
+      event.clientY >= top && event.clientY < bottom) return;
+  settingsDialog.close();
+  setFocusedWindow(null);
+});
+
+document.querySelector('.desktop').addEventListener('click', event => {
+  const background = event.target.matches('.desktop, .desktop-area, .window-area, .workspace-divider');
+  const intro = event.target.closest('.desktop-welcome') &&
+    !event.target.closest('a, button, input, select, textarea');
+  if (background || intro) {
+    setFocusedWindow(null);
+  }
+});
+
+focusWindow(document.querySelector('[data-window="projects"]'));
+
 async function openSystemSettings(pane) {
   try {
     settingsModule ??= import('./settings/SystemSettings.jsx');
     const { openSettings } = await settingsModule;
     openSettings(settingsDialog, pane);
+    syncFocusedApp();
   } catch (error) {
     settingsModule = undefined;
     console.error('System Settings could not be opened.', error);
@@ -325,7 +454,65 @@ async function openSystemSettings(pane) {
 }
 
 document.querySelector('#open-appearance').addEventListener('click', () => openSystemSettings('general'));
-document.querySelector('#menu-appearance').addEventListener('click', () => openSystemSettings('appearance'));
+const controlCenter = document.querySelector('#control-center');
+const controlTrigger = document.querySelector('#menu-control-center');
+const controlDock = document.querySelector('#control-dock');
+const controlFullscreen = document.querySelector('#control-fullscreen');
+const controlStatus = controlCenter.querySelector('.control-center-status');
+const brightness = document.querySelector('#wallpaper-brightness');
+const brightnessOutput = controlCenter.querySelector('output');
+
+function positionControlCenter() {
+  const trigger = controlTrigger.getBoundingClientRect();
+  controlCenter.style.setProperty('--control-top', `${trigger.bottom + 6}px`);
+  controlCenter.style.setProperty('--control-right', `${Math.max(12, innerWidth - trigger.right)}px`);
+}
+
+function updateFullscreenControl() {
+  const fullscreen = Boolean(document.fullscreenElement);
+  controlFullscreen.setAttribute('aria-pressed', String(fullscreen));
+  controlFullscreen.disabled = !fullscreen && !document.fullscreenEnabled;
+}
+
+controlCenter.addEventListener('beforetoggle', event => {
+  if (event.newState !== 'open') return;
+  closeMenu();
+  positionControlCenter();
+  controlStatus.hidden = true;
+  controlDock.setAttribute('aria-pressed', String(readSettings().magnification));
+  updateFullscreenControl();
+});
+window.addEventListener('resize', () => {
+  if (controlCenter.matches(':popover-open')) positionControlCenter();
+});
+document.addEventListener('fullscreenchange', updateFullscreenControl);
+
+controlDock.addEventListener('click', () => {
+  const settings = readSettings();
+  settings.magnification = !settings.magnification;
+  saveSettings(settings);
+  controlDock.setAttribute('aria-pressed', String(settings.magnification));
+});
+
+controlFullscreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    controlStatus.textContent = 'Fullscreen is unavailable in this browser.';
+    controlStatus.hidden = false;
+  }
+});
+
+document.querySelector('#control-settings').addEventListener('click', () => {
+  controlCenter.hidePopover();
+  openSystemSettings('appearance');
+});
+
+brightness.addEventListener('input', () => {
+  brightnessOutput.value = `${brightness.value}%`;
+  document.documentElement.style.setProperty('--wallpaper-brightness', brightnessOutput.value);
+});
 
 const search = document.querySelector('.portfolio-search');
 const searchInput = search.querySelector('input');
@@ -409,13 +596,14 @@ function runMenuAction(action) {
   if (action === 'home') {
     maximizeButtons.forEach(restoreWindow);
     syncDock();
+    setFocusedWindow(null);
     window.scrollTo({ top: 0 });
     return;
   }
   if (action === 'organize') organizeWindows();
   else if (action === 'appearance') openSystemSettings('appearance');
   else if (action === 'all') {
-    document.querySelectorAll('.app-window:not(.project-detail-window)').forEach(win => {
+    appWindows.forEach(win => {
       win.hidden = false;
       win.style.display = '';
       win.classList.remove('minimized');
@@ -505,4 +693,6 @@ function updateClock() {
 }
 updateClock();
 setInterval(updateClock, 30000);
+enhanceBackgroundDots(reducedMotion);
+enhancePortrait(reducedMotion);
 revealPortfolio(reducedMotion);

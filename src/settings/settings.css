@@ -15,6 +15,7 @@
   box-shadow: 0 24px 80px #000b;
   font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
 }
+.settings-shell:focus { outline: none; }
 .system-settings-dialog::backdrop { background: #0008; }
 .system-settings-dialog.settings-expanded { width: calc(100% - 24px); }
 .settings-shell {
@@ -78,7 +79,7 @@
 }
 .settings-side-scroll, .settings-pane-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .settings-side-scroll { padding: 2px 8px 12px; }
-.settings-profile, .settings-nav-item, .settings-coverage {
+.settings-nav-item {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -90,24 +91,10 @@
   background: transparent;
   text-align: left;
 }
-.settings-profile { margin: 4px 0; min-height: 49px; }
-.settings-profile strong, .settings-profile small, .settings-coverage strong, .settings-coverage small { display: block; }
-.settings-profile small, .settings-coverage small { color: #aaaab1; font-size: 11px; }
-.settings-avatar {
-  position: relative;
-  display: block;
-  width: 36px;
-  height: 36px;
-  flex: none;
-  overflow: hidden;
-  border-radius: 50%;
-}
-.settings-avatar img { position: absolute; width: 280%; max-width: none; height: auto; left: -37%; top: -125%; }
-.settings-coverage { display: block; margin-top: 5px; padding: 8px; background: #ffffff09; }
 .settings-nav-group { margin-top: 10px; }
 .settings-nav-item { min-height: 29px; }
 .settings-nav-item span:last-child { line-height: 1.23; overflow-wrap: anywhere; }
-.settings-nav-item:hover, .settings-profile:hover, .settings-coverage:hover { background: #ffffff13; }
+.settings-nav-item:hover { background: #ffffff13; }
 .settings-nav-item[aria-current="page"] { background: #0a84ff; color: #fff; font-weight: 600; }
 .settings-badge {
   display: grid;
@@ -143,7 +130,6 @@
   border-bottom: 1px solid #ffffff10;
 }
 .settings-toolbar-title { min-width: 0; overflow-wrap: anywhere; font-weight: 650; }
-.settings-demo-label { margin-left: auto; color: #aaaab1; white-space: nowrap; font-size: 11px; }
 .settings-history { display: flex; flex: none; border-radius: 7px; background: #2c2c2e; }
 .settings-history button {
   display: grid;
@@ -185,7 +171,8 @@
 .settings-control-row { justify-content: space-between; flex-wrap: wrap; }
 .settings-control-row dd { margin: 0; color: #b6b6bb; }
 .settings-control-row input[type="color"] { width: 44px; height: 44px; border: 0; background: transparent; }
-.settings-accent-sample { padding: 12px; margin-bottom: 12px; border-radius: 8px; background: #171719; }
+.settings-accent-sample { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 12px; margin-bottom: 12px; border-radius: 8px; background: #171719; }
+.settings-preview-label { color: #aaaab1; font-size: 11px; }
 .settings-accent-sample strong { color: var(--portfolio-accent); }
 .settings-swatches { display: flex; flex-wrap: wrap; }
 .settings-swatches button { display: grid; place-items: center; width: 28px; height: 34px; padding: 0; border: 0; background: transparent; }
@@ -206,7 +193,7 @@
     box-shadow: 8px 0 28px #0007;
   }
   .settings-shell[data-sidebar-visible="false"] .settings-split-sidebar { display: none; }
-  .settings-traffic, .settings-demo-label { display: none; }
+  .settings-traffic { display: none; }
   .settings-toolbar { min-height: 50px; padding-inline: 8px; gap: 6px; }
   .settings-mobile-nav, .settings-mobile-close {
     display: grid;
@@ -225,23 +212,87 @@
 .settings-switch {
   appearance: none;
   display: grid;
-  align-items: center;
-  width: 40px;
+  place-items: center;
+  width: 44px;
   height: 44px;
   margin: 0;
   border: 0;
-  background: linear-gradient(#545458, #545458) center / 34px 20px no-repeat;
+  background: transparent;
   border-radius: 7px;
 }
-.settings-switch:checked {
-  background: linear-gradient(#0a84ff, #0a84ff) center / 34px 20px no-repeat;
+.settings-switch::before, .settings-switch::after {
+  content: "";
+  grid-area: 1 / 1;
+  border-radius: 999px;
 }
 .settings-switch::before {
-  content: "";
+  width: 34px;
+  height: 20px;
+  background: #545458;
+}
+.settings-switch::after {
   width: 16px;
   height: 16px;
-  margin-left: 5px;
-  border-radius: 50%;
   background: #fff;
+  translate: -7px 0;
 }
-.settings-switch:checked::before { translate: 14px 0; }
+.settings-switch:checked::before { background: #0a84ff; }
+.settings-switch:checked::after { translate: 7px 0; }
+
+.settings-window-bounds {
+  position: fixed;
+  inset: var(--settings-top) var(--settings-right) var(--settings-bottom) var(--settings-left);
+  visibility: hidden;
+  pointer-events: none;
+}
+.settings-resize { display: none; }
+
+@media (min-width: 611px) {
+  .system-settings-dialog {
+    --settings-top: calc(12px + var(--safe-top));
+    --settings-right: calc(12px + var(--safe-right, 0px));
+    --settings-bottom: calc(12px + var(--safe-bottom));
+    --settings-left: calc(12px + var(--safe-left, 0px));
+    --settings-max-width: calc(100dvw - var(--settings-left) - var(--settings-right));
+    --settings-max-height: calc(100dvh - var(--settings-top) - var(--settings-bottom));
+    max-width: var(--settings-max-width);
+    max-height: var(--settings-max-height);
+  }
+  .system-settings-dialog.settings-positioned:not(.settings-expanded) {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(var(--settings-width), var(--settings-max-width));
+    height: min(var(--settings-height), var(--settings-max-height));
+    left: clamp(var(--settings-left), var(--settings-x), calc(100dvw - var(--settings-right) - min(var(--settings-width), var(--settings-max-width))));
+    top: clamp(var(--settings-top), var(--settings-y), calc(100dvh - var(--settings-bottom) - min(var(--settings-height), var(--settings-max-height))));
+  }
+  .settings-positioned:not(.settings-expanded) .settings-shell { height: 100%; }
+  .system-settings-dialog:not(.settings-expanded) :is(.settings-traffic, .settings-toolbar) {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .system-settings-dialog.settings-moving :is(.settings-traffic, .settings-toolbar) { cursor: grabbing; }
+  .system-settings-dialog:not(.settings-expanded) .settings-resize {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 28px;
+    height: 28px;
+    cursor: nwse-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .settings-resize::after {
+    content: "";
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid #aaaab1;
+    border-bottom: 2px solid #aaaab1;
+  }
+}

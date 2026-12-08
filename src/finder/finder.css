@@ -1,0 +1,164 @@
+@import "tailwindcss/theme.css" prefix(tw);
+@import "tailwindcss/utilities.css" prefix(tw) source(none);
+@source "./FinderApp.jsx";
+
+.projects-window:has(.finder-app-mount) { border-radius: 12px; border-color: #ffffff1f; }
+.projects-window:not(.window-active):has(.finder-app-mount) { box-shadow: 0 22px 64px #0008; }
+@media (min-width: 901px) {
+  .app-window.projects-window { width: min(850px, 76vw); height: 485px; }
+}
+.projects-window .finder-app-mount {
+  container: finder / inline-size;
+  overflow: hidden;
+  background: #1e1e1e;
+}
+.finder-shell, .finder-quick-look {
+  --finder-blue: #5ac8fa;
+  --finder-muted: #aaaab1;
+  color: #ededf3;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+}
+.finder-shell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; }
+.finder-shell button, .finder-shell input, .finder-quick-look button { font: inherit; color: inherit; }
+.finder-shell button, .finder-quick-look button { cursor: pointer; }
+.finder-shell button:disabled, .finder-quick-look button:disabled { cursor: default; opacity: .4; }
+.finder-shell :focus-visible { outline: 2px solid var(--finder-blue); outline-offset: -2px; }
+.finder-file {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  border: 0;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+}
+.finder-file:hover { background: #ffffff15; }
+.finder-pills i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.finder-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.finder-toolbar {
+  display: flex;
+  min-height: 49px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  background: #272727;
+  border-bottom: 1px solid #141414;
+  padding: 5px 8px;
+}
+.finder-toolbar strong { flex: 1; min-width: 40px; font-size: 14px; overflow-wrap: anywhere; }
+.finder-tool-group, .finder-toolbar-actions { display: flex; flex: none; align-items: center; }
+.finder-tool-group { gap: 1px; border-radius: 6px; background: #191919; }
+.finder-tool {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 29px;
+  height: 30px;
+  padding: 0;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+}
+.finder-tool[aria-pressed="true"], .finder-tool[aria-expanded="true"], .finder-tool:not(:disabled):hover { background: #ffffff22; }
+.finder-search { display: flex; align-items: center; gap: 6px; margin: 7px; padding-inline: 9px; border-radius: 999px; background: #363638; }
+.finder-search input { flex: 1; width: 100%; min-width: 0; min-height: 34px; border: 0; background: transparent; }
+.finder-actions { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; background: #242426; }
+.finder-actions button, .finder-inspector > button, .finder-preview-links > :is(a, button) {
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: #ffffff15;
+}
+.finder-actions button[aria-pressed="true"] { background: #245583; }
+.finder-content { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.finder-empty, .finder-feedback { color: var(--finder-muted); margin: 10px; }
+.finder-file svg { flex: none; }
+.finder-file span, .finder-table :is(td, th) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.finder-kind-app { color: #7dcafb; }
+.finder-kind-pdf { color: #ff8b8b; }
+.finder-kind-code { color: #bcabff; }
+.finder-kind-image { color: #87d7af; }
+.finder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(106px, 100%), 1fr)); gap: 8px; padding: 12px; }
+.finder-grid .finder-file { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.finder-grid .finder-file span { width: 100%; padding: 2px 3px; border-radius: 4px; }
+.finder-grid .finder-file[aria-pressed="true"] span, .finder-column .finder-file[aria-pressed="true"] { background: #075cae; color: white; }
+.finder-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.finder-table th:first-child { width: 48%; }
+.finder-table th:nth-child(3) { width: 13%; }
+.finder-table th { position: sticky; top: 0; z-index: 1; background: #262626; }
+.finder-table th button { width: 100%; text-align: left; padding: 5px 6px; border: 0; background: transparent; }
+.finder-table td { color: var(--finder-muted); padding-inline: 5px; font-size: 12px; }
+.finder-table tr:nth-child(even) { background: #232325; }
+.finder-table tr[aria-selected="true"] { background: #164976; }
+.finder-table tr[aria-selected="true"] td, .finder-name-cell { color: #ededf3; }
+.finder-name-cell { display: flex; align-items: center; min-width: 0; padding-left: min(calc(var(--depth, 0) * 12px), 25%); }
+.finder-name-cell .finder-file { padding-left: 2px; min-height: 30px; }
+.finder-name-cell .finder-tool, .finder-disclosure-space { width: 22px; flex: none; }
+.finder-name-cell .finder-tool[aria-expanded="true"] svg { rotate: 90deg; }
+.finder-columns { display: flex; min-height: 100%; height: 100%; }
+.finder-column, .finder-inspector { min-width: 0; padding: 5px; overflow: auto; border-right: 1px solid #303032; }
+.finder-column { flex: 1 0 145px; }
+.finder-column .finder-file span { flex: 1; }
+.finder-inspector { flex: 1 0 170px; }
+.finder-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 8px;
+  min-height: 24px;
+  border-top: 1px solid #141414;
+  background: #272727;
+  color: var(--finder-muted);
+  font-size: 11px;
+}
+.finder-footer nav { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.finder-footer span { flex: none; }
+.finder-footer button { display: flex; align-items: center; gap: 3px; flex: none; border: 0; padding: 2px; background: transparent; }
+.finder-footer button:last-child svg { display: none; }
+.finder-footer button[aria-current] { color: #ededf3; }
+.finder-preview-content { min-width: 0; padding: 10px; overflow-wrap: anywhere; }
+.finder-preview-content img { width: 100%; display: block; max-height: 45dvh; object-fit: contain; border-radius: 6px; }
+.finder-preview-content h3, .finder-preview-content p { margin: 6px 0; }
+.finder-preview-content p { color: #c1c1c9; }
+.finder-preview-content pre { padding: 9px; background: #161616; border-radius: 7px; white-space: pre-wrap; }
+.finder-preview-content iframe { width: 100%; height: min(55dvh, 540px); border: 0; background: white; }
+.finder-preview-links, .finder-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+.finder-pills span { display: inline-flex; gap: 4px; align-items: center; padding: 2px 6px; background: #ffffff15; border-radius: 999px; font-size: 11px; }
+.finder-preview-links a { color: var(--finder-blue); }
+.finder-quick-look {
+  width: min(660px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #ffffff35;
+  border-radius: 13px;
+  background: #282828ef;
+  backdrop-filter: blur(22px);
+  box-shadow: 0 24px 68px #000a;
+}
+.finder-quick-look::backdrop { background: #0006; }
+.finder-quick-look header { position: sticky; top: 0; display: flex; gap: 8px; align-items: center; padding: 5px 10px; background: #303030; }
+.finder-quick-look header strong { flex: 1; }
+.finder-quick-look .finder-preview-content { padding: 15px; }
+@media (max-width: 900px) {
+  .projects-window .finder-app-mount { height: min(520px, 73dvh); }
+}
+@container finder (max-width: 620px) {
+  .finder-table th:first-child { width: 65%; }
+  .finder-table :is(th, td):nth-child(2), .finder-table :is(th, td):nth-child(3) { display: none; }
+  .finder-columns { overflow-x: auto; }
+  .finder-columns .finder-ancestor { display: none; }
+  .finder-column, .finder-inspector { flex-basis: 50%; }
+  .finder-tool, .finder-file, .finder-search input { min-height: 40px; }
+  .finder-tool { width: 36px; }
+  .finder-name-cell .finder-file { min-height: 42px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finder-quick-look[open] { animation: finder-quick-look-in 160ms ease-out; }
+  @keyframes finder-quick-look-in { from { opacity: 0; scale: .98; } }
+}

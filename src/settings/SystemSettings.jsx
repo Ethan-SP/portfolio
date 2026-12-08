@@ -1,24 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import {
-  Accessibility, AudioWaveform, BatteryFull, Bell, Bluetooth, CalendarClock,
-  ChevronLeft, ChevronRight, Contrast, Flower, Globe, Hand, HardDrive, History,
-  Hourglass, KeyRound, Laptop, List, LockKeyhole, Minus, Moon, Network, PanelBottom,
-  PanelTop, Plus, Radio, RotateCcw, Search, Settings, Share2, Shield, ShieldCheck,
-  Sun, UserRound, UsersRound, Volume2, Wifi, X,
-} from 'lucide-react';
-import { accentPresets, extraPanes, generalGroups, profile, sidebarGroups } from './settingsConfig.js';
+import { ChevronLeft, ChevronRight, Contrast, Laptop, Minus, PanelBottom, Plus, RotateCcw, Search, Settings, X } from 'lucide-react';
+import { accentPresets, generalGroups, profile, sidebarGroups } from './settingsConfig.js';
 import { readSettings, resetSettings, saveSettings } from './preferences.js';
+import { useSettingsWindow } from './useSettingsWindow.js';
 import './settings.css';
 
-const icons = {
-  Accessibility, AudioWaveform, BatteryFull, Bell, Bluetooth, CalendarClock, Contrast,
-  Flower, Globe, Hand, HardDrive, History, Hourglass, KeyRound, Laptop, List,
-  LockKeyhole, Moon, Network, PanelBottom, PanelTop, Radio, RotateCcw, Search,
-  Settings, Share2, Shield, ShieldCheck, Sun, UserRound, UsersRound, Volume2, Wifi,
-};
-const panes = new Map([...sidebarGroups.flat(), ...generalGroups.flat(), ...extraPanes]
+const icons = { Contrast, Laptop, PanelBottom, RotateCcw, Settings };
+const panes = new Map([...sidebarGroups.flat(), ...generalGroups.flat()]
   .map(([id, title, icon, color, description]) => [id, { id, title, icon, color, description }]));
 const general = panes.get('general');
 
@@ -39,9 +29,9 @@ function SidebarItem({ pane, active, navigate }) {
   );
 }
 
-function TrafficLights({ dialog, expanded, setExpanded }) {
+function TrafficLights({ dialog, expanded, setExpanded, drag }) {
   return (
-    <div className="settings-traffic">
+    <div className="settings-traffic" {...drag}>
       <button type="button" aria-label="Close Settings" data-light="close" onClick={() => dialog.close()}>
         <span><X size={9} aria-hidden="true" /></span>
       </button>
@@ -58,8 +48,9 @@ function TrafficLights({ dialog, expanded, setExpanded }) {
 
 function Appearance({ preferences, update }) {
   return <>
-    <div className="settings-accent-sample" aria-hidden="true">
-      Building <strong>Hardware</strong><span />
+    <div className="settings-accent-sample">
+      <span>Building <strong>Hardware</strong></span>
+      <span className="settings-preview-label">Preview</span>
     </div>
     <div className="settings-card">
       <div className="settings-control-row">
@@ -101,14 +92,11 @@ function PaneContent({ pane, navigate, preferences, update, onReset }) {
       </div>
     </div>
   );
-  if (pane.id === 'about' || pane.id === 'account') return (
+  if (pane.id === 'about') return (
     <dl className="settings-card">
       <div className="settings-control-row"><dt>Name</dt><dd>{profile.name}</dd></div>
       <div className="settings-control-row"><dt>Portfolio</dt><dd>{profile.title}</dd></div>
     </dl>
-  );
-  if (pane.id === 'update' || pane.id === 'time-machine') return (
-    <a className="settings-link" href="https://github.com/Ethan-SP/portfolio/commits/main/">View GitHub commit history</a>
   );
   if (pane.id === 'reset') return <button className="settings-link" type="button" onClick={onReset}>Restore Defaults</button>;
   return null;
@@ -122,6 +110,7 @@ function SystemSettings({ dialog, initialPane }) {
   const [preferences, setPreferences] = useState(readSettings);
   const [didReset, setDidReset] = useState(false);
   const content = useRef(null);
+  const { drag, resize } = useSettingsWindow(dialog, expanded);
   const pane = panes.get(history.items[history.index]) ?? general;
   const isGeneralDetail = generalGroups.some(group => group.some(([id]) => id === pane.id));
   const activeCategory = isGeneralDetail ? 'general' : pane.id;
@@ -156,30 +145,17 @@ function SystemSettings({ dialog, initialPane }) {
   const searchTerm = query.trim().toLowerCase();
   const visibleGroups = sidebarGroups.map(group => group.filter(([, title]) =>
     title.toLowerCase().includes(searchTerm)));
-  const matchingExtras = extraPanes.filter(([, title]) => title.toLowerCase().includes(searchTerm));
 
   return (
-    <div className="settings-shell" data-sidebar-visible={showSidebar}>
+    <div className="settings-shell" tabIndex={-1} data-sidebar-visible={showSidebar}>
       <aside className="settings-split-sidebar" aria-label="System Settings categories">
-        <TrafficLights dialog={dialog} expanded={expanded} setExpanded={setExpanded} />
+        <TrafficLights dialog={dialog} expanded={expanded} setExpanded={setExpanded} drag={drag} />
         <label className="settings-search-field">
           <Search size={15} aria-hidden="true" />
           <input type="search" placeholder="Search" aria-label="Search settings" value={query}
             onChange={event => setQuery(event.target.value)} />
         </label>
         <div className="settings-side-scroll">
-          {!searchTerm ? <>
-            <button type="button" className="settings-profile" onClick={() => navigate('account')}>
-              <span className="settings-avatar"><img src={profile.avatar} alt="" /></span>
-              <span className="tw:truncate"><strong>{profile.name}</strong><small>{profile.subtitle}</small></span>
-            </button>
-            <SidebarItem pane={panes.get('family')} active={activeCategory === 'family'} navigate={navigate} />
-            <button className="settings-coverage" type="button" onClick={() => navigate('warranty')}>
-              <strong>{profile.coverageLabel}</strong><small>{profile.coverageDetail}</small><small>Sample coverage</small>
-            </button>
-          </> : matchingExtras.map(([id]) =>
-            <SidebarItem key={id} pane={panes.get(id)} active={activeCategory === id} navigate={navigate} />
-          )}
           <nav aria-label="Categories">
             {visibleGroups.map((group, groupIndex) => group.length > 0 && (
               <div className="settings-nav-group" key={groupIndex}>
@@ -188,12 +164,12 @@ function SystemSettings({ dialog, initialPane }) {
               </div>
             ))}
           </nav>
-          {visibleGroups.every(group => !group.length) && !matchingExtras.length &&
+          {visibleGroups.every(group => !group.length) &&
             <p className="settings-no-results" role="status">No matching settings.</p>}
         </div>
       </aside>
       <section className="settings-main" aria-label={pane.title}>
-        <header className="settings-toolbar">
+        <header className="settings-toolbar" {...drag}>
           <button type="button" className="settings-mobile-nav" aria-expanded={showSidebar}
             onClick={() => setShowSidebar(!showSidebar)}>Categories</button>
           <div className="settings-history" role="group" aria-label="Navigation history">
@@ -204,7 +180,6 @@ function SystemSettings({ dialog, initialPane }) {
               onClick={() => moveHistory(1)}><ChevronRight size={18} aria-hidden="true" /></button>
           </div>
           <span className="settings-toolbar-title">{pane.title}</span>
-          <span className="settings-demo-label">Portfolio demo</span>
           <button type="button" className="settings-mobile-close" aria-label="Close Settings"
             onClick={() => dialog.close()}><X size={19} aria-hidden="true" /></button>
         </header>
@@ -219,6 +194,8 @@ function SystemSettings({ dialog, initialPane }) {
           {didReset && <p role="status">Portfolio preferences restored.</p>}
         </div>
       </section>
+      <div className="settings-window-bounds" aria-hidden="true" />
+      <div className="settings-resize" aria-hidden="true" {...resize} />
     </div>
   );
 }
@@ -228,7 +205,10 @@ let openCount = 0;
 export function openSettings(dialog, pane) {
   if (dialog.open) return;
   root ??= createRoot(dialog);
-  dialog.classList.remove('settings-expanded');
+  dialog.classList.remove('settings-expanded', 'settings-positioned');
   flushSync(() => root.render(<SystemSettings key={++openCount} dialog={dialog} initialPane={pane} />));
+  const shell = dialog.firstElementChild;
+  shell.setAttribute('autofocus', '');
   dialog.showModal();
+  shell.focus({ preventScroll: true });
 }
